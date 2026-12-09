@@ -14,10 +14,6 @@ window.KEY_VAULT = {
     {
       id: "suki-003",
       hash: "a02e1a14b9a8133ffd5522c2d11b432d2dd921fbefc30d9363a048e95a701b1b"
-    },
-    {
-      id: "suki-004",
-      hash: "040772729563ccc8b8c30391911bfa94dfdbbdb3f799d4116e5d3a37eb198e8d"
     }
   ]
 };

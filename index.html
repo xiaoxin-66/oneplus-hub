@@ -341,9 +341,18 @@ button.verify:disabled { background: #2a3245; color: rgba(255,255,255,.3); curso
     isVerifying = false;
   });
 
-  const VAULT = window.KEY_VAULT || null;
-  const MAX_TRIES = (VAULT && VAULT.maxTries) || 5;
-  const LOCK_TIME = ((VAULT && VAULT.lockMin) || 10) * 60 * 1000;
+  function getVault() { return window.KEY_VAULT || null; }
+  function maxTries() { const v = getVault(); return (v && v.maxTries) || 5; }
+  function lockTime() { const v = getVault(); return ((v && v.lockMin) || 10) * 60 * 1000; }
+
+  function reloadVault() {
+    return new Promise(resolve => {
+      const s = document.createElement('script');
+      s.src = 'secret.js?v=' + Date.now();
+      s.onload = s.onerror = () => { s.remove(); resolve(); };
+      document.head.appendChild(s);
+    });
+  }
   const b64ToU8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const u8ToHex = u8 => [...u8].map(b => b.toString(16).padStart(2, '0')).join('');
 
@@ -388,16 +397,18 @@ button.verify:disabled { background: #2a3245; color: rgba(255,255,255,.3); curso
   }
 
   async function resolveKey(val) {
-    if (!VAULT || !VAULT.entries || !VAULT.entries.length) return null;
+    const V = getVault();
+    if (!V || !V.entries || !V.entries.length) return null;
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(val));
     const h = u8ToHex(new Uint8Array(digest));
-    const e = VAULT.entries.find(x => x.hash === h);
+    const e = V.entries.find(x => x.hash === h);
     if (!e) return null;
     if (e.cipher) return await decryptUrl(val, e);
     return await pageLink();
   }
 
   async function handleSukiClick(element) {
+    await reloadVault();
     const savedKey = localStorage.getItem('suki_saved_key');
     if (savedKey) {
       try {
@@ -446,6 +457,7 @@ button.verify:disabled { background: #2a3245; color: rgba(255,255,255,.3); curso
     errText.classList.remove('show');
 
     try {
+      await reloadVault();
       const url = await resolveKey(val);
 
       if (url === null) {
@@ -485,13 +497,13 @@ button.verify:disabled { background: #2a3245; color: rgba(255,255,255,.3); curso
   function handleFail() {
     let failCount = parseInt(localStorage.getItem('suki_fail_count') || '0') + 1;
     localStorage.setItem('suki_fail_count', failCount);
-    const remain = MAX_TRIES - failCount;
+    const remain = maxTries() - failCount;
 
     document.getElementById('sukiCard').classList.add('shake');
     setTimeout(() => document.getElementById('sukiCard').classList.remove('shake'), 400);
 
-    if (failCount >= MAX_TRIES) {
-      localStorage.setItem('suki_lock_until', Date.now() + LOCK_TIME);
+    if (failCount >= maxTries()) {
+      localStorage.setItem('suki_lock_until', Date.now() + lockTime());
       checkLockStatus();
     } else {
       showError(`密钥错误，您还有 ${remain} 次尝试机会`);
@@ -551,6 +563,22 @@ button.verify:disabled { background: #2a3245; color: rgba(255,255,255,.3); curso
     }
   });
   passInput.addEventListener('input', () => errText.classList.remove('show'));
+
+  (function revalidateSaved() {
+    if (localStorage.getItem('suki_is_paid') !== 'true') return;
+    const k = localStorage.getItem('suki_saved_key');
+    if (!k) { clearPaid(); return; }
+    resolveKey(k).then(url => {
+      if (url === null) clearPaid();
+    }).catch(clearPaid);
+  })();
+
+  function clearPaid() {
+    localStorage.removeItem('suki_is_paid');
+    localStorage.removeItem('suki_saved_key');
+    const tag = document.getElementById('sukiTag');
+    if (tag) { tag.classList.remove('unlocked'); tag.innerHTML = '收费'; }
+  }
 </script>
 </body>
 </html>
