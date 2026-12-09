@@ -347,6 +347,7 @@ button.verify:disabled { background: #2a3245; color: rgba(255,255,255,.3); curso
 
   function reloadVault() {
     return new Promise(resolve => {
+      packCache = null;
       const s = document.createElement('script');
       s.src = 'secret.js?v=' + Date.now();
       s.onload = s.onerror = () => { s.remove(); resolve(); };
@@ -396,11 +397,33 @@ button.verify:disabled { background: #2a3245; color: rgba(255,255,255,.3); curso
     return linkCache;
   }
 
+  const PACK_KEY = 'XingKong-2026';
+  let packCache = null;
+
+  function unpackPayload(pk) {
+    if (packCache !== null) return packCache;
+    const raw = atob(pk);
+    const bytes = Uint8Array.from(raw, c => c.charCodeAt(0));
+    const kb = new TextEncoder().encode(PACK_KEY);
+    for (let i = 0; i < bytes.length; i++) bytes[i] ^= kb[i % kb.length];
+    packCache = new TextDecoder().decode(bytes).split('|').filter(Boolean);
+    return packCache;
+  }
+
   async function resolveKey(val) {
     const V = getVault();
-    if (!V || !V.entries || !V.entries.length) return null;
+    if (!V) return null;
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(val));
     const h = u8ToHex(new Uint8Array(digest));
+
+    if (V.p) {
+      let list;
+      try { list = unpackPayload(V.p); } catch (e) { return null; }
+      if (!list.includes(h)) return null;
+      return await pageLink();
+    }
+
+    if (!V.entries || !V.entries.length) return null;
     const e = V.entries.find(x => x.hash === h);
     if (!e) return null;
     if (e.cipher) return await decryptUrl(val, e);
