@@ -9,14 +9,15 @@ window.SITE_SRC = ['', 'https://cdn.jsdelivr.net/gh/xiaoxin-66/oneplus-hub@main/
 window.loadRes = function (name, done) {
   var i = 0;
   (function next() {
-    if (i >= window.SITE_SRC.length) { done && done(false); return; }
+    if (i >= window.SITE_SRC.length) { done && done(); return; }
     var s = document.createElement('script');
     s.src = window.SITE_SRC[i++] + name + '?v=' + Date.now();
-    s.onload = function () { done && done(true); };
+    s.onload = function () { done && done(); };
     s.onerror = function () { s.remove(); next(); };
     document.head.appendChild(s);
   })();
 };
+window.fb = function (name) { window.loadRes(name, null); };
 window.qrNext = function (img) {
   var S = window.SITE_SRC || [''];
   var i = img.dataset.t ? parseInt(img.dataset.t) : 0;
@@ -246,7 +247,7 @@ button.verify:disabled { background: #2a3245; color: rgba(255,255,255,.3); curso
         </a>
         
         <a class="btn btn-env" href="javascript:void(0)" data-lk="7:gWM8gjeIJ8cjXKNHeNAy7UGz9mHbT7cry+IckUDE52b9bhCgbA==" onclick="return openLk(this)">
-          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c06 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span>
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span>
           <span class="text">
             <span class="row-1"><span class="label">获取环境隐藏模块</span><span class="tag tag-free">免费</span></span>
             <span class="row-3" data-v="env">前往获取</span>
@@ -315,32 +316,48 @@ button.verify:disabled { background: #2a3245; color: rgba(255,255,255,.3); curso
 </main>
 
 <script>
+  document.write('<scr' + 'ipt src="data.js?v=' + Date.now() + '" onerror="fb(\'data.js\')"><\/scr' + 'ipt>');
+  document.write('<scr' + 'ipt src="secret.js?v=' + Date.now() + '" onerror="fb(\'secret.js\')"><\/scr' + 'ipt>');
+</script>
+<script src="common.js" onerror="fb('common.js')"></script>
+<script src="station.js" onerror="fb('station.js')"></script>
+<script>
 function bootSite() {
-(function siteConfig() {
-  const D = window.SITE_DATA;
-  if (!D) {
-    const t = document.getElementById('noticeTrack');
-    if (t) t.innerHTML = '<span style="color:#ff6b6b">配置未加载：检查 data.js 是否存在、文件名是否正确、引号是否为英文引号</span>';
-    return;
-  }
-  if (Array.isArray(D.notices) && D.notices.length) {
-    const t = document.getElementById('noticeTrack');
-    if (t) { const h = D.notices.map(x => '<span>' + x + '</span>').join(''); t.innerHTML = h + h; }
+
+var applyData = function () {
+  var D = window.SITE_DATA;
+  if (!D) return false;
+  var tr = document.getElementById('noticeTrack');
+  if (Array.isArray(D.notices) && D.notices.length && tr) {
+    var h = D.notices.map(function (x) { return '<span>' + x + '</span>'; }).join('');
+    tr.innerHTML = h + h;
   }
   if (Array.isArray(D.quotes) && D.quotes.length) {
-    const q = document.getElementById('dailyQuote');
+    var q = document.getElementById('dailyQuote');
     if (q) q.textContent = D.quotes[new Date().getDate() % D.quotes.length];
   }
-  document.querySelectorAll('[data-v]').forEach(el => {
-    const it = D.items && D.items[el.getAttribute('data-v')];
+  document.querySelectorAll('[data-v]').forEach(function (el) {
+    var it = D.items && D.items[el.getAttribute('data-v')];
     if (it && it.ver) el.textContent = it.ver;
   });
-  document.querySelectorAll('[data-b]').forEach(el => {
-    const it = D.items && D.items[el.getAttribute('data-b')];
+  document.querySelectorAll('[data-b]').forEach(function (el) {
+    var it = D.items && D.items[el.getAttribute('data-b')];
     if (!it || !it.badge) return;
     el.classList.toggle('none', it.state === 'none');
     el.innerHTML = '<span class="update-dot"></span>' + it.badge;
   });
+  return true;
+};
+if (!applyData()) {
+  setTimeout(applyData, 700);
+  setTimeout(applyData, 2000);
+}
+(function siteConfig() {
+  setTimeout(function () {
+    if (window.SITE_DATA) return;
+    var t = document.getElementById('noticeTrack');
+    if (t) t.parentNode.parentNode.innerHTML = '<span style="color:#ff6b6b;padding-left:8px">数据未加载：检查 data.js 是否在同一目录、文件名是否正确</span>';
+  }, 3000);
 })();
 
   if (localStorage.getItem('suki_is_paid') === 'true') {
@@ -629,19 +646,21 @@ function bootSite() {
     if (tag) { tag.classList.remove('unlocked'); tag.innerHTML = '收费'; }
   }
 
+  if (typeof window.openLk !== 'function') {
+    window.openLk = function () { alert('资源未加载，请刷新或检查 common.js'); return false; };
+  }
   window.showView = showView;
   window.handleSukiClick = handleSukiClick;
 
 }
+bootSite();
 </script>
 <script>
-window.loadRes('data.js', function () {
-  window.loadRes('secret.js', function () {
-    window.loadRes('common.js', function () {
-      window.loadRes('station.js', function () { bootSite(); });
-    });
-  });
-});
+setTimeout(function () {
+  if (typeof window.handleSukiClick === 'function') return;
+  var t = document.getElementById('noticeTrack');
+  if (t) t.parentNode.parentNode.innerHTML = '<span style="color:#ff6b6b;padding-left:8px">脚本未运行：index.html 可能粘贴时被截断</span>';
+}, 4000);
 </script>
 </body>
 </html>
