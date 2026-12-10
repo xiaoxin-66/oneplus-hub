@@ -4,7 +4,41 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>满天星 - OnePlus</title>
-<link rel="stylesheet" href="common.css">
+<script>
+window.SITE_SRC = ['', 'https://cdn.jsdelivr.net/gh/xiaoxin-66/oneplus-hub@main/', 'https://cdn.statically.io/gh/xiaoxin-66/oneplus-hub/main/'];
+window.loadRes = function (name, done) {
+  var i = 0;
+  (function next() {
+    if (i >= window.SITE_SRC.length) { done && done(false); return; }
+    var s = document.createElement('script');
+    s.src = window.SITE_SRC[i++] + name + '?v=' + Date.now();
+    s.onload = function () { done && done(true); };
+    s.onerror = function () { s.remove(); next(); };
+    document.head.appendChild(s);
+  })();
+};
+window.qrNext = function (img) {
+  var S = window.SITE_SRC || [''];
+  var i = img.dataset.t ? parseInt(img.dataset.t) : 0;
+  i++;
+  while (i < S.length) {
+    if (S[i]) { img.dataset.t = i; img.src = S[i] + 'qrcode.png'; return; }
+    i++;
+  }
+  img.onerror = null;
+  img.insertAdjacentHTML('afterend', '<div style="color:#999;font-size:13px;text-align:center;padding:18px 0">二维码缺失</div>');
+  img.remove();
+};
+</script>
+<link rel="stylesheet" id="cssMain" href="common.css">
+<script>
+(function () {
+  var l = document.getElementById('cssMain'), i = 1;
+  l.addEventListener('error', function () {
+    if (i < window.SITE_SRC.length) l.href = window.SITE_SRC[i++] + 'common.css';
+  });
+})();
+</script>
 <style>
 body { overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
 .station-slot { position: fixed; right: -108px; bottom: -108px; width: 400px; height: 400px; z-index: 1; pointer-events: none; opacity: .55; animation: fadeInBg 1.2s ease-out forwards; }
@@ -273,7 +307,7 @@ button.verify:disabled { background: #2a3245; color: rgba(255,255,255,.3); curso
       </div>
       <div class="verify-content">
         <p style="margin-bottom: 24px; color: rgba(255,255,255,0.7); font-size: 13px; text-align: center;">扫描下方二维码联系管理员<br>购买并获取验证密钥</p>
-        <div class="qr-container"><div class="qr-wrap"><img src="qrcode.jpg?v=3" alt="扫码联系管理员获取密钥" loading="lazy"><div class="scan-line"></div></div></div>
+        <div class="qr-container"><div class="qr-wrap"><img src="qrcode.png" alt="扫码联系管理员获取密钥" onerror="qrNext(this)"><div class="scan-line"></div></div></div></div>
       </div>
     </div>
 
@@ -281,12 +315,7 @@ button.verify:disabled { background: #2a3245; color: rgba(255,255,255,.3); curso
 </main>
 
 <script>
-  document.write('<scr' + 'ipt src="data.js?v=' + Date.now() + '"><\/scr' + 'ipt>');
-  document.write('<scr' + 'ipt src="secret.js?v=' + Date.now() + '"><\/scr' + 'ipt>');
-</script>
-<script src="common.js"></script>
-<script src="station.js"></script>
-<script>
+function bootSite() {
 (function siteConfig() {
   const D = window.SITE_DATA;
   if (!D) {
@@ -348,10 +377,7 @@ button.verify:disabled { background: #2a3245; color: rgba(255,255,255,.3); curso
   function reloadVault() {
     return new Promise(resolve => {
       packCache = null;
-      const s = document.createElement('script');
-      s.src = 'secret.js?v=' + Date.now();
-      s.onload = s.onerror = () => { s.remove(); resolve(); };
-      document.head.appendChild(s);
+      window.loadRes('secret.js', () => resolve());
     });
   }
   const b64ToU8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -602,6 +628,20 @@ button.verify:disabled { background: #2a3245; color: rgba(255,255,255,.3); curso
     const tag = document.getElementById('sukiTag');
     if (tag) { tag.classList.remove('unlocked'); tag.innerHTML = '收费'; }
   }
+
+  window.showView = showView;
+  window.handleSukiClick = handleSukiClick;
+
+}
+</script>
+<script>
+window.loadRes('data.js', function () {
+  window.loadRes('secret.js', function () {
+    window.loadRes('common.js', function () {
+      window.loadRes('station.js', function () { bootSite(); });
+    });
+  });
+});
 </script>
 </body>
 </html>

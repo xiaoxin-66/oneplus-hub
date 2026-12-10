@@ -24,7 +24,6 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* ================= 1. 星云与星空 ================= */
 .nebula {
   position: fixed;
   top: -10%; left: -10%;
@@ -56,7 +55,6 @@ body {
 }
 @keyframes twinkle { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
 
-/* ================= 2. 左上角螺旋星系 ================= */
 .galaxy {
   position: fixed;
   top: -5%; left: -15%;
@@ -80,7 +78,6 @@ body {
 }
 @keyframes galaxySpin { to { transform: scaleY(0.4) rotate(340deg); } }
 
-/* ================= 3. 漂浮的星尘与星芒 ================= */
 .stardust {
   position: fixed;
   width: 4px; height: 4px;
@@ -120,7 +117,6 @@ body {
 .star-1 { top: 15%; left: 80%; animation: twinkle 3s infinite; }
 .star-2 { top: 80%; left: 15%; animation: twinkle 5s infinite alternate; }
 
-/* ================= 4. 底部极光 ================= */
 .aurora {
   position: fixed;
   bottom: -20%; left: -20%;
@@ -136,7 +132,6 @@ body {
   100% { transform: translateX(5%) scale(1.1); opacity: 1; }
 }
 
-/* ================= 5. 3D 星球容器 ================= */
 .planet {
   position: fixed;
   top: 6%;
@@ -164,7 +159,6 @@ body {
 .orb-1 { width: 350px; height: 350px; background: #2f6bff; bottom: -150px; left: -150px; }
 .orb-2 { width: 350px; height: 350px; background: #8b3bff; top: -150px; left: 20%; }
 
-/* ================= 6. 流星 ================= */
 .meteor {
   position: fixed;
   width: 350px; height: 2px;
@@ -183,7 +177,6 @@ body {
   100% { transform: translate(-800px, 800px) rotate(135deg); opacity: 0; } 
 }
 
-/* ================= 7. 卡片 ================= */
 .card {
   position: relative; z-index: 10; width: 100%; max-width: 340px; padding: 1px; border-radius: 26px;
   background: rgba(255, 255, 255, 0.04);

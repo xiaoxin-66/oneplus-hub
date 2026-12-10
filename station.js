@@ -103,8 +103,8 @@ function dish(y,rad,dir){
   for(var i=0;i<K;i++){
     var a=i/K*TAU;
     pts.push([rad*Math.cos(a),y,rad*Math.sin(a)*0.45]);
-    rim.push([rad*0.72*Math.cos(a),y-dir*0.06,Math.sin(a)*0.34*0.72]);
-    core.push([rad*0.42*Math.cos(a),y-dir*0.05,Math.sin(a)*0.2*0.42]);
+    rim.push([rad*0.72*Math.cos(a),y-dir*0.06,rad*Math.sin(a)*0.34*0.72]);
+    core.push([rad*0.42*Math.cos(a),y-dir*0.05,rad*Math.sin(a)*0.2*0.42]);
   }
   push(pts.slice().reverse(),HULL,{});
   push(rim,HULL2,{});
