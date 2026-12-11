@@ -9,6 +9,7 @@ window.TESTER_LIST = [
   '@␅□',
   '@h',
   '@狗修金',
+  '@₍ᐢ..ᐢ₎',
 ];
 
 window.TESTER_TEXT = {
