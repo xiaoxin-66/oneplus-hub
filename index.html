@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>满天星 - OnePlus</title>
+<script>
+window.SITE_SRC = ['', 'https://cdn.jsdelivr.net/gh/xiaoxin-66/oneplus-hub@main/', 'https://cdn.statically.io/gh/xiaoxin-66/oneplus-hub/main/'];
+window.loadRes = function (name, done) {
+  var i = 0;
+  (function next() {
+    if (i >= window.SITE_SRC.length) { done && done(); return; }
+    var s = document.createElement('script');
+    s.src = window.SITE_SRC[i++] + name + '?v=' + Date.now();
+    s.onload = function () { done && done(); };
+    s.onerror = function () { s.remove(); next(); };
+    document.head.appendChild(s);
+  })();
+};
+window.fb = function (name) { window.loadRes(name, null); };
+window.REPORT_MAIL = '7248244@gmail.com';
+window.qrNext = function (img) {
+  var S = window.SITE_SRC || [''];
+  var i = img.dataset.t ? parseInt(img.dataset.t) : 0;
+  i++;
+  while (i < S.length) {
+    if (S[i]) { img.dataset.t = i; img.src = S[i] + 'qrcode.png'; return; }
+    i++;
+  }
+  img.onerror = null;
+  img.insertAdjacentHTML('afterend', '<div style="color:#999;font-size:13px;text-align:center;padding:18px 0">二维码缺失</div>');
+  img.remove();
+};
+</script>
+<link rel="stylesheet" id="cssMain" href="common.css">
+<script>
+(function () {
+  var l = document.getElementById('cssMain'), i = 1;
+  l.addEventListener('error', function () {
+    if (i < window.SITE_SRC.length) l.href = window.SITE_SRC[i++] + 'common.css';
+  });
+})();
+</script>
+<style>
+body { overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+.station-slot { position: fixed; right: -108px; bottom: -108px; width: 400px; height: 400px; z-index: 1; pointer-events: none; opacity: .55; animation: fadeInBg 1.2s ease-out forwards; }
+#station3d { display: block; width: 100%; height: 100%; }
+@media (max-width: 480px) {
+  .station-slot { right: -138px; bottom: -108px; width: 350px; height: 350px; opacity: .36; filter: blur(.5px); -webkit-mask-image: radial-gradient(circle at 38% 38%, #000 40%, rgba(0,0,0,.5) 62%, transparent 84%); mask-image: radial-gradient(circle at 38% 38%, #000 40%, rgba(0,0,0,.5) 62%, transparent 84%); }
+}
+
+.card { max-width: 374px; }
+
+body > .nebula, body > .stars, body > .planet, body > .orb, body > .galaxy, body > .aurora {
+  animation: fadeInBg 1.2s ease-out forwards;
+}
+@keyframes fadeInBg { from { opacity: 0; } to { opacity: 1; } }
+
+.card { animation: slideUpCard 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+@keyframes slideUpCard {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card-inner { padding: 16px 14px 14px; position: relative; display: flex; flex-direction: column; transition: height 0.3s cubic-bezier(0.25, 1, 0.5, 1); }
+.notice-bar, .head, .btn, .foot { animation: fadeInItem 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.notice-bar { animation-delay: 0.1s; }
+.head { animation-delay: 0.2s; }
+.btn:nth-child(1) { animation-delay: 0.25s; }
+.btn:nth-child(2) { animation-delay: 0.3s; }
+.btn:nth-child(3) { animation-delay: 0.35s; }
+.btn:nth-child(4) { animation-delay: 0.4s; }
+.btn:nth-child(5) { animation-delay: 0.45s; }
+.btn:nth-child(6) { animation-delay: 0.5s; }
+.btn:nth-child(7) { animation-delay: 0.55s; }
+.foot { animation-delay: 0.6s; }
+
+@keyframes fadeInItem {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.view-container { width: 100%; flex: 1; display: flex; flex-direction: column; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+
+.notice-bar { position: relative; z-index: 11; display: flex; align-items: center; background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.1); border-radius: 10px; padding: 6px 10px; margin-bottom: 10px; font-size: 11px; color: #ffca6b; overflow: hidden; }
+.notice-icon { flex-shrink: 0; margin-right: 6px; }
+.notice-content { flex: 1; overflow: hidden; }
+.notice-track { display: inline-flex; white-space: nowrap; animation: marquee 15s linear infinite; }
+.notice-track span { padding-right: 30px; }
+@keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+.head { position: relative; z-index: 11; text-align: center; margin-bottom: 10px; }
+.logo { position: relative; width: 44px; height: 44px; margin: 0 auto 8px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; font-weight: 900; color: #fff; background: linear-gradient(145deg, #ff5e5e, #ff3b30 40%, #c91414); box-shadow: inset 0 2px 4px rgba(255,255,255,0.4), 0 6px 15px rgba(255,59,48,0.3); z-index: 1; }
+.logo::before { content: ''; position: absolute; inset: -4px; border-radius: 18px; background: linear-gradient(145deg, #ff4d4d, #ff3b30); filter: blur(10px); z-index: -1; animation: logoPulse 2s infinite alternate; }
+@keyframes logoPulse { 0% { opacity: .2; transform: scale(.9); } 100% { opacity: .7; transform: scale(1.05); } }
+h1 { margin-bottom: 4px; font-size: 19px; font-weight: 900; letter-spacing: 1px; background: linear-gradient(100deg, #ffffff 0%, #d4e4ff 50%, #e6d4ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; display: flex; align-items: baseline; justify-content: center; gap: 6px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8)); }
+.brand { font-size: 12px; font-weight: 800; font-family: "Arial", sans-serif; background: linear-gradient(135deg, #ff6b6b, #ff3b30); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.meta-group { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: 10px; }
+.meta { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 100px; font-size: 10px; color: #fff; background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.1); }
+.dot { width: 4px; height: 4px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 6px #3ddc84; animation: dotPulse 2s infinite alternate; }
+@keyframes dotPulse { 0% { opacity: .5; box-shadow: 0 0 2px #3ddc84; transform: scale(.8); } 100% { opacity: 1; box-shadow: 0 0 10px #3ddc84; transform: scale(1.2); } }
+.quote { font-size: 10.5px; color: #a0b0d0; font-style: italic; opacity: .9; text-shadow: 0 1px 4px #000; }
+
+.btns { position: relative; z-index: 11; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.btn { position: relative; display: flex; align-items: center; gap: 9px; padding: 9px 11px; border-radius: 13px; overflow: hidden; text-decoration: none; color: var(--text); background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255,255,255,.08); transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); cursor: pointer; transform: translateZ(0); will-change: transform, opacity; }
+.btn:hover { background: rgba(0, 0, 0, 0.4); border-color: rgba(255,255,255,.15); transform: translateY(-2px); box-shadow: 0 10px 20px -10px rgba(0,0,0,0.5); }
+.btn:active { transform: scale(0.96) translateY(0); background: rgba(255,255,255,0.08); }
+
+.icon { flex: 0 0 30px; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: var(--accent); transition: transform 0.3s; }
+.btn:hover .icon { transform: scale(1.1) rotate(5deg); }
+.icon svg { width: 16px; height: 16px; }
+.text { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.row-1 { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; min-width: 0; }
+.row-2 { display: flex; align-items: center; gap: 6px; }
+.row-3 { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10px; color: rgba(214,226,255,.5); }
+.row-3 > span:not(.update-badge) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.label { font-size: 13px; font-weight: 700; white-space: nowrap; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+.tag { flex: 0 0 auto; white-space: nowrap; display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 100px; font-size: 9.5px; font-weight: 800; line-height: 1; letter-spacing: 0.5px; transition: all 0.4s; }
+.tag-vpn { color: #ffca6b; background: rgba(255,170,40,.15); border: 1px solid rgba(255,170,40,.35); }
+.tag-paid { color: #ff6b6b; background: rgba(255,107,107,.15); border: 1px solid rgba(255,107,107,.35); }
+.tag-free { color: #3ddc84; background: rgba(61,220,132,.15); border: 1px solid rgba(61,220,132,.35); }
+.tag-paid.unlocked { position: relative; color: #3ddc84; background: rgba(61,220,132,.18); border: 1px solid rgba(61,220,132,.55); animation: none; }
+.tag-paid.unlocked::after { content: ''; position: absolute; inset: -4px; border-radius: 100px; box-shadow: 0 0 0 1px rgba(61,220,132,.35), 0 0 12px rgba(61,220,132,.45); opacity: .15; animation: unlockedBreath 2.4s ease-in-out infinite; pointer-events: none; }
+@keyframes unlockedBreath { 0%, 100% { opacity: .12; transform: scale(1); } 50% { opacity: .8; transform: scale(1.06); } }
+
+.update-badge { display: inline-flex; align-items: center; gap: 3px; padding: 0 5px; border-radius: 5px; margin-left: auto; max-width: 150px; overflow: hidden; white-space: nowrap; flex: 0 0 auto; font-size: 8px; font-weight: 700; color: #00e5ff; background: rgba(0,229,255,.1); border: 1px solid rgba(0, 229, 255, 0.25); animation: floatBadge 2.5s infinite; }
+.update-dot { width: 4px; height: 4px; border-radius: 50%; background: #00e5ff; box-shadow: 0 0 5px #00e5ff; }
+@keyframes floatBadge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+
+.update-badge.none { color: #00e5ff; background: rgba(0,229,255,.1); border: 1px solid rgba(0, 229, 255, 0.25); animation: floatBadge 2.5s infinite; }
+.update-badge.none .update-dot { background: #00e5ff; box-shadow: 0 0 5px #00e5ff; }
+
+.arrow { width: 14px; height: 14px; display: grid; place-items: center; color: rgba(255,255,255,.2); flex-shrink: 0; margin-left: 4px; transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.btn:hover .arrow { transform: translateX(4px); color: rgba(255,255,255,.8); }
+.btn-suki { --accent: #3b9dff; } .btn-suki .icon { background: rgba(59,157,255,.15); }
+.btn-baka { --accent: #ff7a45; } .btn-baka .icon { background: rgba(255,122,69,.15); }
+.btn-fina { --accent: #f472b6; } .btn-fina .icon { background: rgba(244,114,182,.15); }
+.btn-env { --accent: #2dd4a7; } .btn-env .icon { background: rgba(45,212,167,.15); }
+.btn-qq { --accent: #a855f7; } .btn-qq .icon { background: rgba(168,85,247,.15); }
+.btn-tg { --accent: #29b6f6; } .btn-tg .icon { background: rgba(41,182,246,.15); }
+.btn-key { --accent: #eab308; } .btn-key .icon { background: rgba(234,179,8,.15); }
+
+@media (max-width: 380px) {
+  .label { font-size: 12px; }
+  .tag { font-size: 9px; padding: 2px 6px; }
+  .row-1 { gap: 5px; }
+  .update-badge { display: none; }
+}
+
+.foot { position: relative; z-index: 11; margin-top: 10px; text-align: center; font-size: 10px; color: rgba(214,226,255,.4); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+
+.view-header { display: flex; align-items: center; margin-bottom: 24px; }
+.back-icon { width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.05); display: grid; place-items: center; cursor: pointer; color: #fff; margin-right: 12px; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.back-icon:active { transform: scale(0.85); background: rgba(255,255,255,0.2); }
+.view-title { font-size: 18px; font-weight: bold; color: #fff; }
+
+.verify-content { display: flex; flex-direction: column; align-items: center; width: 100%; animation: fadeIn 0.3s ease; padding-bottom: 20px; }
+.input-group { position: relative; margin-bottom: 16px; width: 100%; }
+input { width: 100%; padding: 14px 44px; border-radius: 14px; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255,255,255,0.15); color: #fff; font-size: 16px; text-align: center; outline: none; font-family: inherit; letter-spacing: 2px; box-sizing: border-box; transition: all 0.3s ease; }
+input:focus { border-color: rgba(59,157,255,0.6); box-shadow: 0 0 20px rgba(59,157,255,0.3); background: rgba(0,0,0,0.5); transform: scale(1.02); }
+.eye { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; display: grid; place-items: center; background: transparent; border: none; color: rgba(255,255,255,.5); cursor: pointer; transition: color 0.2s; }
+.eye:active { transform: translateY(-50%) scale(0.8); }
+.eye.active svg { color: #3b9dff; }
+
+.err { color: #ff4d4d; font-size: 12px; height: 20px; margin-bottom: 12px; opacity: 0; transition: opacity .3s; font-weight: 500; }
+.err.show { opacity: 1; }
+button.verify { width: 100%; padding: 15px; border-radius: 14px; background: linear-gradient(180deg, #3b9dff, #2f6bff); color: #fff; border: none; font-size: 15px; font-weight: bold; cursor: pointer; margin-bottom: 10px; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); box-shadow: 0 4px 15px rgba(59,157,255,0.3); }
+button.verify:active:not(:disabled) { transform: scale(0.95); box-shadow: 0 2px 5px rgba(59,157,255,0.2); }
+button.verify:disabled { background: #2a3245; color: rgba(255,255,255,.3); cursor: not-allowed; }
+
+.qr-container { position: relative; display: inline-block; margin-bottom: 10px; padding: 3px; border-radius: 20px; background: linear-gradient(135deg, #8b5cf6, #29b6f6, #eab308); }
+.qr-wrap { position: relative; background: #fff; padding: 10px; border-radius: 17px; overflow: hidden; width: 210px; height: 210px; display: flex; align-items: center; justify-content: center; }
+.qr-wrap img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 10px; }
+.scan-line { position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: linear-gradient(90deg, transparent, #8b5cf6, #eab308, transparent); animation: scan 3s infinite; z-index: 10; }
+@keyframes scan { 0% { top: -5%; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { top: 105%; opacity: 0; } }
+
+.report-entry { color: #3b9dff; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.report-tags { display: flex; flex-wrap: wrap; gap: 7px; width: 100%; margin-bottom: 14px; }
+.report-tag { padding: 7px 11px; border-radius: 100px; font-size: 11.5px; color: rgba(214,226,255,.72); background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.12); cursor: pointer; transition: all .25s; user-select: none; }
+.report-tag.on { color: #fff; background: rgba(59,157,255,.22); border-color: rgba(59,157,255,.7); box-shadow: 0 0 12px rgba(59,157,255,.22); }
+textarea { width: 100%; min-height: 92px; padding: 12px; border-radius: 14px; background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.15); color: #fff; font-size: 13px; font-family: inherit; line-height: 1.6; resize: none; outline: none; box-sizing: border-box; margin-bottom: 10px; transition: all .3s; }
+textarea:focus { border-color: rgba(59,157,255,.6); box-shadow: 0 0 20px rgba(59,157,255,.25); }
+textarea::placeholder { color: rgba(255,255,255,.3); }
+.report-tip { font-size: 10.5px; color: rgba(214,226,255,.42); text-align: center; margin: 0 0 14px; line-height: 1.6; }
+.report-row { display: flex; gap: 8px; width: 100%; }
+.report-row button { flex: 1; margin-bottom: 0; }
+button.verify.ghost { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); color: #fff; box-shadow: none; }
+
+.shake { animation: shake 0.4s; }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+</style>
+</head>
+<body>
+
+<div class="nebula"></div>
+<div class="stars"></div>
+<div class="galaxy"></div>
+<div class="aurora"></div>
+
+<div class="stardust dust-1"></div>
+<div class="stardust dust-2"></div>
+<div class="stardust dust-3"></div>
+<div class="stardust dust-4"></div>
+<div class="starburst star-1"></div>
+<div class="starburst star-2"></div>
+
+<div class="planet">
+  <canvas id="planet3d" aria-hidden="true"></canvas>
+</div>
+
+<div class="station-slot">
+  <canvas id="station3d" aria-hidden="true"></canvas>
+</div>
+
+
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<main class="card">
+  <div class="card-inner" id="mainCardInner">
+    
+    
+    <div class="view-container" id="viewList">
+      <div class="notice-bar"><span class="notice-icon">📢</span><div class="notice-content"><div class="notice-track" id="noticeTrack"></div></div></div>
+      <header class="head">
+        <div class="logo">1+</div>
+        <h1>满天星 <span class="brand">OnePlus</span></h1>
+        <div class="meta-group"><div class="meta"><span class="dot"></span>资源已就绪 · 点击直达</div><div class="quote" id="dailyQuote">满天星河，你是人间理想。</div></div>
+      </header>
+      <nav class="btns">
+        <a class="btn btn-suki" href="javascript:void(0)" onclick="handleSukiClick(this)">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span>
+          <span class="text">
+            <span class="row-1"><span class="label">获取 SukiSU Nova</span><span id="sukiTag" class="tag tag-paid">收费</span><span class="update-badge" data-b="suki"><span class="update-dot"></span>有更新 · 11月21日</span></span>
+            <span class="row-3" data-v="suki">版本 35050 / 51 / 52 / 55 · 购买后获取</span>
+          </span>
+          <span class="arrow" id="sukiArrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </a>
+        
+        <a class="btn btn-baka" href="javascript:void(0)" data-lk="11:LMZ8mCcR+0Z42jDtTr7pN4AWtiuM2jacF6OjeLlWBrxHvEf5RjiEKMctuGMx3q5UuTCND8/T" onclick="return openLk(this)">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg></span>
+          <span class="text">
+            <span class="row-1"><span class="label">获取 BakaSU</span><span class="tag tag-free">免费</span><span class="update-badge" data-b="baka"><span class="update-dot"></span>有更新 · 10月31日</span></span>
+            <span class="row-3" data-v="baka">版本 35253 · 前往获取</span>
+          </span>
+          <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </a>
+
+        
+        <a class="btn btn-fina" href="javascript:void(0)" data-lk="5:2R+dZzvIa5050GUd41B41zXvV/SwY8ZHtmnWiDSYV7zyJeYGWqFUswbnLVOcMP90zH1g1LNq" onclick="return openLk(this)">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+          <span class="text">
+            <span class="row-1"><span class="label">获取 FinaSU</span><span class="tag tag-free">免费</span><span class="update-badge none" data-b="fina"><span class="update-dot"></span>暂无更新</span></span>
+            <span class="row-3" data-v="fina">前往获取</span>
+          </span>
+          <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </a>
+        
+        <a class="btn btn-env" href="javascript:void(0)" data-lk="7:gWM8gjeIJ8cjXKNHeNAy7UGz9mHbT7cry+IckUDE52b9bhCgbA==" onclick="return openLk(this)">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span>
+          <span class="text">
+            <span class="row-1"><span class="label">获取环境隐藏模块</span><span class="tag tag-free">免费</span></span>
+            <span class="row-3" data-v="env">前往获取</span>
+          </span>
+          <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </a>
+        
+        <a class="btn btn-qq" href="javascript:void(0)" data-lk="8:fzyGNMEyx3tbsEc4ky+4Fur3cZsT4TmQzyuBTvCuKfQO" onclick="return openLk(this)">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
+          <span class="text"><span class="row-1"><span class="label">进入官方社区</span></span><span class="row-3" data-v="qq">加入我们的交流频道</span></span>
+          <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </a>
+        
+        <a class="btn btn-tg" href="javascript:void(0)" data-lk="12:2nycJFjuRmaWL7YcqJds0XL0LZfjLZdew/g+" onclick="return openLk(this)">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></span>
+          <span class="text">
+            <span class="row-1"><span class="label">进入官方TG社区</span><span class="tag tag-vpn">需VPN</span></span>
+            <span class="row-3" data-v="tg">Telegram 频道 · 需网络代理</span>
+          </span>
+          <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </a>
+        
+        <a class="btn btn-key" href="javascript:void(0)" onclick="showView('key')">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></span>
+          <span class="text"><span class="row-1"><span class="label">获取密钥</span></span><span class="row-3">扫码联系获取</span></span>
+          <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </a>
+      </nav>
+      <footer class="foot"><div>链接均在新标签页打开 · <span class="report-entry" onclick="showView('report')">遇到问题？上报</span></div><div>✨ 满天星守护者 · 感谢你的到来 ✨</div></footer>
+    </div>
+
+    
+    <div class="view-container" id="viewSuki" style="display: none;">
+      <div class="view-header">
+        <div class="back-icon" onclick="showView('list')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </div>
+        <div class="view-title">SukiSU Nova 验证</div>
+      </div>
+      <div class="verify-content" id="sukiCard">
+        <p style="margin-bottom: 24px; color: rgba(255,255,255,0.7); font-size: 13px; text-align: center;">该资源为付费内容<br>请输入您购买后获取的密钥</p>
+        <div class="input-group">
+          <input type="password" id="pass" placeholder="请输入密钥" autocomplete="off">
+          <button type="button" class="eye" id="eyeBtn"><svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg></button>
+        </div>
+        <div class="err" id="err"></div>
+        <button class="verify" id="verifyBtn">验证并前往下载</button>
+      </div>
+    </div>
+
+    
+    <div class="view-container" id="viewKey" style="display: none;">
+      <div class="view-header">
+        <div class="back-icon" onclick="showView('list')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </div>
+        <div class="view-title">获取密钥</div>
+      </div>
+      <div class="verify-content">
+        <p style="margin-bottom: 24px; color: rgba(255,255,255,0.7); font-size: 13px; text-align: center;">扫描下方二维码联系管理员<br>购买并获取验证密钥</p>
+        <div class="qr-container"><div class="qr-wrap"><img src="qrcode.png" alt="扫码联系管理员获取密钥" onerror="qrNext(this)"><div class="scan-line"></div></div></div></div>
+      </div>
+    </div>
+
+
+    <div class="view-container" id="viewReport" style="display: none;">
+      <div class="view-header">
+        <div class="back-icon" onclick="showView('list')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </div>
+        <div class="view-title">问题上报</div>
+      </div>
+      <div class="verify-content">
+        <div class="report-tags" id="reportTags">
+          <span class="report-tag">二维码加载不出</span>
+          <span class="report-tag">密钥验证失败</span>
+          <span class="report-tag">下载链接打不开</span>
+          <span class="report-tag">付款后没收到密钥</span>
+          <span class="report-tag">页面按钮无反应</span>
+          <span class="report-tag">内核 Root 问题</span>
+          <span class="report-tag">AK3 刷机问题</span>
+          <span class="report-tag">其他问题</span>
+        </div>
+        <textarea id="reportText" placeholder="详细描述一下遇到的问题，越具体越好。例如：点「获取密钥」后二维码空白"></textarea>
+        <div class="report-tip" id="reportTip">发送时会自动附带设备与浏览器信息，方便快速定位问题</div>
+        <div class="report-row">
+          <button class="verify" id="reportSend">发送上报</button>
+          <button class="verify ghost" id="reportCopy">复制内容</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  document.write('<scr' + 'ipt src="data.js?v=' + Date.now() + '" onerror="fb(\'data.js\')"><\/scr' + 'ipt>');
+  document.write('<scr' + 'ipt src="secret.js?v=' + Date.now() + '" onerror="fb(\'secret.js\')"><\/scr' + 'ipt>');
+</script>
+<script src="common.js" onerror="fb('common.js')"></script>
+<script src="station.js" onerror="fb('station.js')"></script>
+<script>
+function bootSite() {
+
+var applyData = function () {
+  var D = window.SITE_DATA;
+  if (!D) return false;
+  var tr = document.getElementById('noticeTrack');
+  if (Array.isArray(D.notices) && D.notices.length && tr) {
+    var h = D.notices.map(function (x) { return '<span>' + x + '</span>'; }).join('');
+    tr.innerHTML = h + h;
+  }
+  if (Array.isArray(D.quotes) && D.quotes.length) {
+    var q = document.getElementById('dailyQuote');
+    if (q) q.textContent = D.quotes[new Date().getDate() % D.quotes.length];
+  }
+  document.querySelectorAll('[data-v]').forEach(function (el) {
+    var it = D.items && D.items[el.getAttribute('data-v')];
+    if (it && it.ver) el.textContent = it.ver;
+  });
+  document.querySelectorAll('[data-b]').forEach(function (el) {
+    var it = D.items && D.items[el.getAttribute('data-b')];
+    if (!it || !it.badge) return;
+    el.classList.toggle('none', it.state === 'none');
+    el.innerHTML = '<span class="update-dot"></span>' + it.badge;
+  });
+  return true;
+};
+if (!applyData()) {
+  setTimeout(applyData, 700);
+  setTimeout(applyData, 2000);
+}
+(function siteConfig() {
+  setTimeout(function () {
+    if (window.SITE_DATA) return;
+    var t = document.getElementById('noticeTrack');
+    if (t) t.parentNode.parentNode.innerHTML = '<span style="color:#ff6b6b;padding-left:8px">数据未加载：检查 data.js 是否在同一目录、文件名是否正确</span>';
+  }, 3000);
+})();
+
+  if (localStorage.getItem('suki_is_paid') === 'true') {
+    const sukiTag = document.getElementById('sukiTag');
+    sukiTag.classList.add('unlocked');
+    sukiTag.innerHTML = '已解锁';
+  }
+
+  const viewList = document.getElementById('viewList');
+  const viewSuki = document.getElementById('viewSuki');
+  const viewKey = document.getElementById('viewKey');
+  const viewReport = document.getElementById('viewReport');
+
+  const views = { list: viewList, suki: viewSuki, key: viewKey, report: viewReport };
+
+  function showView(type) {
+    Object.keys(views).forEach(k => { views[k].style.display = 'none'; });
+    if (views[type]) views[type].style.display = 'flex';
+  }
+
+  window.addEventListener('pageshow', function(event) {
+    showView('list');
+    verifyBtn.innerHTML = '验证并前往下载';
+    verifyBtn.disabled = false;
+    isVerifying = false;
+  });
+
+  function getVault() { return window.KEY_VAULT || null; }
+  function maxTries() { const v = getVault(); return (v && v.maxTries) || 5; }
+  function lockTime() { const v = getVault(); return ((v && v.lockMin) || 10) * 60 * 1000; }
+
+  function reloadVault() {
+    return new Promise(resolve => {
+      packCache = null;
+      window.loadRes('secret.js', () => resolve());
+    });
+  }
+  const b64ToU8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const u8ToHex = u8 => [...u8].map(b => b.toString(16).padStart(2, '0')).join('');
+
+  async function decryptUrl(val, e) {
+    const enc = new TextEncoder();
+    const baseKey = await crypto.subtle.importKey('raw', enc.encode(val), 'PBKDF2', false, ['deriveKey']);
+    const aesKey = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: b64ToU8(e.salt), iterations: 100000, hash: 'SHA-256' },
+      baseKey, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
+    );
+    const pt = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: b64ToU8(e.iv) },
+      aesKey, b64ToU8(e.cipher)
+    );
+    return new TextDecoder().decode(pt);
+  }
+
+  const LINK_PASS = 'XingKong-OnePlus-2026';
+  const LINK_SALT = 'NTD5fB9Gm7PqJgxIOAjNOQ==';
+  const LINK_IV = 'CPNw+pdacC/DTepk';
+  const LINK_CIPHER = 'iEeSMlhmdbVOI3VsiJh/3O/ORZeYDH0Dzgmxy4oVzSL3aSimRRIYrLA83osfHIgVf7t8qD4=';
+  let linkCache = null;
+
+  async function pageLink() {
+    if (linkCache !== null) return linkCache;
+    try {
+      const enc = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey('raw', enc.encode(LINK_PASS), 'PBKDF2', false, ['deriveKey']);
+      const aesKey = await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: b64ToU8(LINK_SALT), iterations: 100000, hash: 'SHA-256' },
+        baseKey, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
+      );
+      const pt = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: b64ToU8(LINK_IV) },
+        aesKey, b64ToU8(LINK_CIPHER)
+      );
+      linkCache = new TextDecoder().decode(pt);
+    } catch (e) {
+      linkCache = '';
+    }
+    return linkCache;
+  }
+
+  const PACK_KEY = 'XingKong-2026';
+  let packCache = null;
+
+  function unpackPayload(pk) {
+    if (packCache !== null) return packCache;
+    const raw = atob(pk);
+    const bytes = Uint8Array.from(raw, c => c.charCodeAt(0));
+    const kb = new TextEncoder().encode(PACK_KEY);
+    for (let i = 0; i < bytes.length; i++) bytes[i] ^= kb[i % kb.length];
+    packCache = new TextDecoder().decode(bytes).split('|').filter(Boolean);
+    return packCache;
+  }
+
+  async function resolveKey(val) {
+    const V = getVault();
+    if (!V) return null;
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(val));
+    const h = u8ToHex(new Uint8Array(digest));
+
+    if (V.p) {
+      let list;
+      try { list = unpackPayload(V.p); } catch (e) { return null; }
+      if (!list.includes(h)) return null;
+      return await pageLink();
+    }
+
+    if (!V.entries || !V.entries.length) return null;
+    const e = V.entries.find(x => x.hash === h);
+    if (!e) return null;
+    if (e.cipher) return await decryptUrl(val, e);
+    return await pageLink();
+  }
+
+  async function handleSukiClick(element) {
+    await reloadVault();
+    const savedKey = localStorage.getItem('suki_saved_key');
+    if (savedKey) {
+      try {
+        const url = await resolveKey(savedKey);
+        if (url) { window.location.href = url; return; }
+        throw new Error('stale');
+      } catch (e) {
+        localStorage.removeItem('suki_saved_key');
+        localStorage.removeItem('suki_is_paid');
+      }
+    }
+    showView('suki');
+    checkLockStatus(); 
+  }
+
+  const passInput = document.getElementById('pass');
+  const verifyBtn = document.getElementById('verifyBtn');
+  const errText = document.getElementById('err');
+  const eyeBtn = document.getElementById('eyeBtn');
+  const eyeIcon = document.getElementById('eyeIcon');
+  let isVerifying = false;
+  let timerInterval = null;
+
+  const eyeOpen = `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"></path><circle cx="12" cy="12" r="3"></circle>`;
+  const eyeClosed = `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>`;
+
+  eyeBtn.addEventListener('click', () => {
+    if (passInput.type === 'password') {
+      passInput.type = 'text';
+      eyeIcon.innerHTML = eyeOpen;
+      eyeBtn.classList.add('active');
+    } else {
+      passInput.type = 'password';
+      eyeIcon.innerHTML = eyeClosed;
+      eyeBtn.classList.remove('active');
+    }
+  });
+
+  verifyBtn.addEventListener('click', async () => {
+    if (verifyBtn.disabled || isVerifying) return;
+    const val = passInput.value.trim();
+    if (!val) return;
+
+    isVerifying = true;
+    verifyBtn.disabled = true;
+    errText.classList.remove('show');
+
+    try {
+      await reloadVault();
+      const url = await resolveKey(val);
+
+      if (url === null) {
+        verifyBtn.disabled = false;
+        isVerifying = false;
+        document.getElementById('sukiCard').classList.add('shake');
+        setTimeout(() => document.getElementById('sukiCard').classList.remove('shake'), 400);
+        handleFail(); 
+        return; 
+      }
+
+      localStorage.setItem('suki_is_paid', 'true');
+      localStorage.setItem('suki_saved_key', val);
+      localStorage.removeItem('suki_fail_count');
+      localStorage.removeItem('suki_lock_until');
+      
+      const sukiTag = document.getElementById('sukiTag');
+      sukiTag.classList.add('unlocked');
+      sukiTag.innerHTML = '已解锁';
+
+      if (url) {
+        window.location.href = url;
+      } else {
+        verifyBtn.disabled = false;
+        isVerifying = false;
+        verifyBtn.innerHTML = '已验证 · 暂无下载链接';
+        showError('密钥正确，但链接读取失败');
+      }
+
+    } catch (e) {
+      verifyBtn.disabled = false;
+      isVerifying = false;
+      handleFail();
+    }
+  });
+
+  function handleFail() {
+    let failCount = parseInt(localStorage.getItem('suki_fail_count') || '0') + 1;
+    localStorage.setItem('suki_fail_count', failCount);
+    const remain = maxTries() - failCount;
+
+    document.getElementById('sukiCard').classList.add('shake');
+    setTimeout(() => document.getElementById('sukiCard').classList.remove('shake'), 400);
+
+    if (failCount >= maxTries()) {
+      localStorage.setItem('suki_lock_until', Date.now() + lockTime());
+      checkLockStatus();
+    } else {
+      showError(`密钥错误，您还有 ${remain} 次尝试机会`);
+      passInput.value = '';
+      passInput.focus();
+      verifyBtn.disabled = false; 
+    }
+  }
+
+  function showError(msg) { 
+    errText.innerText = msg; 
+    errText.classList.add('show'); 
+  }
+
+  function checkLockStatus() {
+    const lockUntil = localStorage.getItem('suki_lock_until');
+    if (lockUntil && Date.now() < lockUntil) {
+      passInput.disabled = true;
+      verifyBtn.disabled = true;
+      if (timerInterval) clearInterval(timerInterval);
+      
+      const updateTimer = () => {
+        const left = lockUntil - Date.now();
+        if (left <= 0) {
+          clearInterval(timerInterval);
+          localStorage.removeItem('suki_fail_count');
+          localStorage.removeItem('suki_lock_until');
+          unlockInputs();
+        } else {
+          const m = Math.floor(left / 60000);
+          const s = Math.floor((left % 60000) / 1000);
+          showError(`错误次数过多，请 ${m}分${s < 10 ? '0'+s : s}秒 后重试`);
+        }
+      };
+      
+      updateTimer();
+      timerInterval = setInterval(updateTimer, 1000);
+      
+    } else {
+      if (lockUntil) {
+        localStorage.removeItem('suki_fail_count');
+        localStorage.removeItem('suki_lock_until');
+      }
+      unlockInputs();
+    }
+  }
+
+  function unlockInputs() {
+    passInput.disabled = false;
+    verifyBtn.disabled = false;
+    errText.classList.remove('show');
+  }
+
+  passInput.addEventListener('keydown', e => { 
+    if (e.key === 'Enter' && !verifyBtn.disabled) {
+      verifyBtn.click(); 
+    }
+  });
+  passInput.addEventListener('input', () => errText.classList.remove('show'));
+
+  (function revalidateSaved() {
+    if (localStorage.getItem('suki_is_paid') !== 'true') return;
+    const k = localStorage.getItem('suki_saved_key');
+    if (!k) { clearPaid(); return; }
+    resolveKey(k).then(url => {
+      if (url === null) clearPaid();
+    }).catch(clearPaid);
+  })();
+
+  function clearPaid() {
+    localStorage.removeItem('suki_is_paid');
+    localStorage.removeItem('suki_saved_key');
+    const tag = document.getElementById('sukiTag');
+    if (tag) { tag.classList.remove('unlocked'); tag.innerHTML = '收费'; }
+  }
+
+  const REPORT_MAIL = window.REPORT_MAIL || '';
+  let reportCat = '';
+
+  document.querySelectorAll('#reportTags .report-tag').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('#reportTags .report-tag').forEach(x => x.classList.remove('on'));
+      t.classList.add('on');
+      reportCat = t.textContent.trim();
+    });
+  });
+
+  function reportBody() {
+    const lines = [
+      '【满天星 · 问题上报】',
+      '问题类型：' + (reportCat || '未选择'),
+      '问题描述：' + (document.getElementById('reportText').value.trim() || '无'),
+      '------------------------------',
+      '设备：' + navigator.userAgent,
+      '屏幕：' + window.screen.width + 'x' + window.screen.height + ' @' + (window.devicePixelRatio || 1) + 'x',
+      '语言：' + navigator.language,
+      '付费状态：' + (localStorage.getItem('suki_is_paid') === 'true' ? '已解锁' : '未解锁'),
+      '页面：' + location.href,
+      '时间：' + new Date().toLocaleString('zh-CN')
+    ];
+    return lines.join('\n');
+  }
+
+  function reportNotice(msg, ok) {
+    const tip = document.getElementById('reportTip');
+    tip.textContent = msg;
+    tip.style.color = ok ? '#3ddc84' : '#ff6b6b';
+    setTimeout(() => {
+      tip.textContent = '发送时会自动附带设备与浏览器信息，方便快速定位问题';
+      tip.style.color = '';
+    }, 3000);
+  }
+
+  document.getElementById('reportSend').addEventListener('click', () => {
+    if (!REPORT_MAIL || REPORT_MAIL.indexOf('你的邮箱') === 0) {
+      reportNotice('未配置接收邮箱，请先复制内容后手动发送', false);
+      return;
+    }
+    const subject = '满天星问题上报 - ' + (reportCat || '其他');
+    location.href = 'mailto:' + REPORT_MAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(reportBody());
+  });
+
+  document.getElementById('reportCopy').addEventListener('click', () => {
+    const text = reportBody();
+    const done = () => reportNotice('已复制，粘贴到 QQ 或 TG 发给我即可', true);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+    } else {
+      fallbackCopy(text, done);
+    }
+  });
+
+  function fallbackCopy(text, done) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { reportNotice('复制失败，请长按手动选择', false); }
+    ta.remove();
+  }
+
+  if (typeof window.openLk !== 'function') {
+    window.openLk = function () { alert('资源未加载，请刷新或检查 common.js'); return false; };
+  }
+  window.showView = showView;
+  window.handleSukiClick = handleSukiClick;
+
+}
+bootSite();
+</script>
+<script>
+setTimeout(function () {
+  if (typeof window.handleSukiClick === 'function') return;
+  var t = document.getElementById('noticeTrack');
+  if (t) t.parentNode.parentNode.innerHTML = '<span style="color:#ff6b6b;padding-left:8px">脚本未运行：index.html 可能粘贴时被截断</span>';
+}, 4000);
+</script>
+</body>
+</html>
