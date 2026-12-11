@@ -8,6 +8,7 @@ window.TESTER_LIST = [
   '@陈长生',
   '@␅□',
   '@h',
+  '@狗修金',
 ];
 
 window.TESTER_TEXT = {

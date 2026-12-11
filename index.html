@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>满天星 - OnePlus</title>
-<!-- build: 2026-12-11-sheet -->
+<!-- build: 2026-12-11-noflicker -->
 <script>
 window.SITE_SRC = ['', 'https://cdn.jsdelivr.net/gh/xiaoxin-66/oneplus-hub@main/', 'https://cdn.statically.io/gh/xiaoxin-66/oneplus-hub/main/'];
 window.loadRes = function (name, done) {
@@ -249,6 +249,40 @@ button.verify.ghost { background: rgba(255,255,255,.08); border: 1px solid rgba(
 .t-node.lead .t-name::before, .t-node.lead .t-name::after { content: '✦'; font-size: .44em; vertical-align: super; color: #ffd166; -webkit-text-fill-color: #ffd166; text-shadow: 0 0 10px rgba(255,205,110,.9); margin: 0 7px; opacity: .9; animation: tTwinkle 2.4s ease-in-out infinite alternate; }
 .t-node.lead .t-name::after { animation-delay: 1.2s; }
 @keyframes tTwinkle { from { opacity: .2; transform: scale(.8); } to { opacity: 1; transform: scale(1.1); } }
+/* ===== 问题上报 · 布局排版美化 ===== */
+#viewReport { animation: none; }
+#viewReport .verify-content { padding: 0 7px 6px; animation: none; }
+#viewReport .view-header { margin-bottom: 16px; padding: 0 7px; }
+#viewReport .vh-badge { margin-left: auto; flex: 0 0 auto; font-size: 8.5px; font-weight: 800; letter-spacing: 2px; color: rgba(142,197,255,.6); padding: 4px 9px; border-radius: 100px; background: rgba(59,157,255,.09); border: 1px solid rgba(59,157,255,.2); }
+
+#viewReport .sec-head { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0 0 10px; }
+#viewReport .sec-head i { flex: 0 0 auto; font-style: normal; font-size: 9.5px; font-weight: 900; letter-spacing: .5px; color: #9ccbff; padding: 2.5px 6.5px; border-radius: 7px; background: rgba(59,157,255,.13); border: 1px solid rgba(59,157,255,.26); }
+#viewReport .sec-head span { font-size: 12.5px; font-weight: 800; color: #e9f1ff; letter-spacing: .4px; }
+#viewReport .sec-head em { font-style: normal; margin-left: auto; font-size: 10px; letter-spacing: .5px; color: rgba(214,226,255,.46); }
+
+#viewReport .report-tags { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 7px; width: 100%; margin: 0 0 17px; }
+#viewReport .report-tag { position: relative; display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 9px; border-radius: 12px; font-size: 11.5px; font-weight: 600; line-height: 1.3; text-align: center; color: rgba(224,235,255,.72); background-color: rgba(4,8,20,.42); border: 1px solid rgba(255,255,255,.1); overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; transition: color .22s ease, background-color .22s ease, border-color .22s ease, box-shadow .25s ease; }
+#viewReport .report-tag::before { content: ''; position: absolute; left: 0; top: 50%; width: 2px; height: 0; border-radius: 2px; background: linear-gradient(180deg, #7fc3ff, #3b9dff); transform: translateY(-50%); transition: height .34s cubic-bezier(.32,.72,0,1); }
+#viewReport .report-tag.on { color: #fff; background-color: rgba(59,157,255,.2); border-color: rgba(59,157,255,.68); box-shadow: 0 10px 24px -14px rgba(59,157,255,.95), inset 0 1px 0 rgba(255,255,255,.16); }
+#viewReport .report-tag.on::before { height: 18px; }
+
+#viewReport .report-box { position: relative; width: 100%; margin-bottom: 10px; }
+#viewReport .report-box textarea { width: 100%; min-height: 116px; padding: 13px 14px 30px; margin: 0; border-radius: 15px; background: rgba(0,0,0,.34); border: 1px solid rgba(255,255,255,.1); color: #eaf1ff; font-size: 12.8px; line-height: 1.72; font-family: inherit; resize: none; outline: none; box-sizing: border-box; transition: border-color .3s, box-shadow .3s, background .3s; }
+#viewReport .report-box textarea:focus { border-color: rgba(59,157,255,.6); background: rgba(0,0,0,.44); box-shadow: 0 0 0 3px rgba(59,157,255,.1), 0 12px 30px -20px rgba(59,157,255,.9); }
+#viewReport .report-box textarea::placeholder { color: rgba(255,255,255,.26); }
+#viewReport .rc-count { position: absolute; right: 14px; bottom: 10px; font-size: 9.5px; letter-spacing: .5px; color: rgba(214,226,255,.32); pointer-events: none; transition: color .2s; }
+#viewReport .rc-count.full { color: #ffb020; }
+
+#viewReport .report-tip { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 10.5px; line-height: 1.5; color: rgba(214,226,255,.4); text-align: center; margin: 0 0 16px; }
+#viewReport .report-tip::before { content: '\24D8'; font-size: 11px; color: rgba(142,197,255,.55); }
+
+#viewReport .report-row { display: flex; gap: 9px; width: 100%; }
+#viewReport .report-row .verify { flex: 1; min-height: 46px; margin: 0; padding: 0 8px; font-size: 13.5px; letter-spacing: 1px; border-radius: 14px; }
+#viewReport .report-row #reportSend { flex: 1.45; }
+#viewReport button.verify { -webkit-tap-highlight-color: transparent; background: linear-gradient(180deg, #4aa8ff, #2f6bff); box-shadow: 0 12px 26px -16px rgba(59,157,255,.95), inset 0 1px 0 rgba(255,255,255,.26); }
+#viewReport button.verify:active:not(:disabled) { transform: none; filter: brightness(1.07); }
+#viewReport button.verify.ghost { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); color: rgba(232,242,255,.82); box-shadow: inset 0 1px 0 rgba(255,255,255,.07); }
+#viewReport button.verify:disabled { background: linear-gradient(180deg, #2a3346, #20283a); box-shadow: none; color: rgba(255,255,255,.34); }
 </style>
 </head>
 <body>
@@ -408,8 +442,10 @@ button.verify.ghost { background: rgba(255,255,255,.08); border: 1px solid rgba(
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
         </div>
         <div class="view-title">问题上报</div>
+        <span class="vh-badge">FEEDBACK</span>
       </div>
       <div class="verify-content">
+        <div class="sec-head"><i>01</i><span>选择问题类型</span><em>单选</em></div>
         <div class="report-tags" id="reportTags">
           <span class="report-tag">二维码加载不出</span>
           <span class="report-tag">密钥验证失败</span>
@@ -420,7 +456,11 @@ button.verify.ghost { background: rgba(255,255,255,.08); border: 1px solid rgba(
           <span class="report-tag">AK3 刷机问题</span>
           <span class="report-tag">其他问题</span>
         </div>
-        <textarea id="reportText" placeholder="详细描述一下遇到的问题，越具体越好。例如：点「获取密钥」后二维码空白"></textarea>
+        <div class="sec-head"><i>02</i><span>描述具体问题</span><em>必填</em></div>
+        <div class="report-box">
+          <textarea id="reportText" maxlength="300" placeholder="详细描述一下遇到的问题，越具体越好。例如：点「获取密钥」后二维码空白"></textarea>
+          <span class="rc-count" id="reportCount">0 / 300</span>
+        </div>
         <div class="report-tip" id="reportTip">发送时会自动附带设备与浏览器信息，方便快速定位问题</div>
         <div class="report-row">
           <button class="verify" id="reportSend">提交上报</button>
@@ -428,6 +468,22 @@ button.verify.ghost { background: rgba(255,255,255,.08); border: 1px solid rgba(
         </div>
       </div>
     </div>
+    <script>
+    (function () {
+      var ta = document.getElementById('reportText');
+      var c = document.getElementById('reportCount');
+      var b = document.getElementById('reportSend');
+      if (!ta || !c) return;
+      function up() {
+        var n = ta.value.length;
+        c.textContent = n + ' / 300';
+        c.classList.toggle('full', n >= 280);
+      }
+      ta.addEventListener('input', up);
+      if (b) b.addEventListener('click', function () { setTimeout(up, 60); setTimeout(up, 3200); });
+      up();
+    })();
+    </script>
 
   </div>
 </main>
@@ -494,6 +550,7 @@ if (!applyData()) {
   function showView(type) {
     Object.keys(views).forEach(k => { views[k].style.display = 'none'; });
     if (views[type]) views[type].style.display = 'flex';
+    window.scrollTo(0, 0);
   }
 
   window.addEventListener('pageshow', function(event) {
@@ -950,10 +1007,11 @@ if (!applyData()) {
   const tRnd = (a, b) => a + Math.random() * (b - a);
   let tOpen = false, tTimer = null, tRT = null;
 
+  const T_DEFAULT = ['@料理猫','@夜未央','@拾光','@小满','@孤鲸','@北辰','@萤火','@半糖','@南星','@长夜','@惊蛰','@流萤','@未眠'];
   function testerList() {
     const raw = window.TESTER_LIST;
-    if (!Array.isArray(raw)) return [];
-    return raw.map(s => typeof s === 'string' ? s.trim() : '').filter(s => s && s !== '@');
+    const src = (Array.isArray(raw) && raw.length) ? raw : T_DEFAULT;
+    return src.map(s => typeof s === 'string' ? s.trim() : '').filter(s => s && s !== '@');
   }
 
   function testerText() {
