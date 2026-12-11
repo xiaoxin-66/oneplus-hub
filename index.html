@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>满天星 - OnePlus</title>
+<!-- build: 2026-12-11-island -->
 <script>
 window.SITE_SRC = ['', 'https://cdn.jsdelivr.net/gh/xiaoxin-66/oneplus-hub@main/', 'https://cdn.statically.io/gh/xiaoxin-66/oneplus-hub/main/'];
 window.loadRes = function (name, done) {
@@ -18,7 +19,9 @@ window.loadRes = function (name, done) {
   })();
 };
 window.fb = function (name) { window.loadRes(name, null); };
-window.REPORT_MAIL = '7248244@gmail.com';
+window.REPORT_MAIL = ['2022381259@qq.com', '7248244@gmail.com'];
+window.REPORT_ENDPOINT = ['https://formsubmit.co/ajax/2022381259@qq.com', 'https://formsubmit.co/ajax/7248244@gmail.com'];
+window.REPORT_KEY = [];
 window.qrNext = function (img) {
   var S = window.SITE_SRC || [''];
   var i = img.dataset.t ? parseInt(img.dataset.t) : 0;
@@ -188,11 +191,27 @@ textarea::placeholder { color: rgba(255,255,255,.3); }
 .report-row button { flex: 1; margin-bottom: 0; }
 button.verify.ghost { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); color: #fff; box-shadow: none; }
 
+.dyn-island { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 50%; z-index: 9999; display: flex; align-items: center; justify-content: center; gap: 7px; width: 32px; height: 32px; padding: 0; border-radius: 100px; background: #05050c; color: #fff; overflow: hidden; opacity: 0; pointer-events: none; transform: translateX(-50%) scale(.86); transition: width .52s cubic-bezier(.32,.72,0,1), height .42s cubic-bezier(.32,.72,0,1), opacity .28s ease, transform .52s cubic-bezier(.32,.72,0,1), background .3s ease; box-shadow: 0 10px 40px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.09); }
+.dyn-island.show { opacity: 1; transform: translateX(-50%) scale(1); width: 168px; height: 38px; }
+.dyn-island .di-icon { flex: 0 0 auto; width: 0; opacity: 0; font-size: 14px; font-weight: 900; line-height: 1; transition: all .3s cubic-bezier(.32,.72,0,1) .08s; }
+.dyn-island.show .di-icon { width: 15px; opacity: 1; }
+.dyn-island .di-text { font-size: 13px; font-weight: 700; letter-spacing: .3px; white-space: nowrap; opacity: 0; transform: translateX(8px); transition: all .32s cubic-bezier(.32,.72,0,1) .1s; }
+.dyn-island.show .di-text { opacity: 1; transform: none; }
+.dyn-island.ok { background: #04140d; }
+.dyn-island.ok .di-icon { color: #3ddc84; text-shadow: 0 0 10px rgba(61,220,132,.7); }
+.dyn-island.bad { background: #160608; }
+.dyn-island.bad .di-icon { color: #ff5a5a; text-shadow: 0 0 10px rgba(255,90,90,.7); }
+.dyn-island.load { background: #05050c; }
+.dyn-island.load .di-icon { color: #3b9dff; animation: diSpin 1s linear infinite; }
+@keyframes diSpin { to { transform: rotate(360deg); } }
+
 .shake { animation: shake 0.4s; }
 @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 </style>
 </head>
 <body>
+
+<div class="dyn-island" id="dynIsland"><span class="di-icon"></span><span class="di-text"></span></div>
 
 <div class="nebula"></div>
 <div class="stars"></div>
@@ -347,7 +366,7 @@ button.verify.ghost { background: rgba(255,255,255,.08); border: 1px solid rgba(
         <textarea id="reportText" placeholder="详细描述一下遇到的问题，越具体越好。例如：点「获取密钥」后二维码空白"></textarea>
         <div class="report-tip" id="reportTip">发送时会自动附带设备与浏览器信息，方便快速定位问题</div>
         <div class="report-row">
-          <button class="verify" id="reportSend">发送上报</button>
+          <button class="verify" id="reportSend">提交上报</button>
           <button class="verify ghost" id="reportCopy">复制内容</button>
         </div>
       </div>
@@ -686,6 +705,18 @@ if (!applyData()) {
   }
 
   const REPORT_MAIL = window.REPORT_MAIL || '';
+
+  function dynIsland(kind, text) {
+    const el = document.getElementById('dynIsland');
+    if (!el) return;
+    el.classList.remove('ok', 'bad', 'load');
+    el.classList.add(kind);
+    el.querySelector('.di-icon').textContent = kind === 'ok' ? '\u2713' : kind === 'bad' ? '\u2715' : '\u25cb';
+    el.querySelector('.di-text').textContent = text;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    if (kind !== 'load') el._t = setTimeout(() => el.classList.remove('show'), 2300);
+  }
   let reportCat = '';
 
   document.querySelectorAll('#reportTags .report-tag').forEach(t => {
@@ -712,23 +743,112 @@ if (!applyData()) {
     return lines.join('\n');
   }
 
-  function reportNotice(msg, ok) {
+  function reportNotice(msg, ok, ms) {
     const tip = document.getElementById('reportTip');
     tip.textContent = msg;
     tip.style.color = ok ? '#3ddc84' : '#ff6b6b';
-    setTimeout(() => {
+    clearTimeout(tip._t);
+    tip._t = setTimeout(() => {
       tip.textContent = '发送时会自动附带设备与浏览器信息，方便快速定位问题';
       tip.style.color = '';
-    }, 3000);
+    }, ms || 3000);
   }
 
-  document.getElementById('reportSend').addEventListener('click', () => {
-    if (!REPORT_MAIL || REPORT_MAIL.indexOf('你的邮箱') === 0) {
-      reportNotice('未配置接收邮箱，请先复制内容后手动发送', false);
+  function reportMails() {
+    const list = Array.isArray(REPORT_MAIL) ? REPORT_MAIL : [REPORT_MAIL];
+    return list.filter(x => typeof x === 'string' && x.indexOf('@') > 0).map(x => x.trim());
+  }
+
+  const sendBtn = document.getElementById('reportSend');
+
+  function reportTargets() {
+    const ep = Array.isArray(window.REPORT_ENDPOINT) ? window.REPORT_ENDPOINT : [window.REPORT_ENDPOINT];
+    const ky = Array.isArray(window.REPORT_KEY) ? window.REPORT_KEY : [window.REPORT_KEY];
+    return ep.map((url, i) => ({ url: url, key: ky[i] || ky[0] || '' }))
+             .filter(t => typeof t.url === 'string' && t.url.trim());
+  }
+
+  function reportPayload(key) {
+    const subject = '满天星问题上报 - ' + (reportCat || '其他');
+    const message = reportBody();
+    const data = {
+      _subject: subject,
+      _template: 'table',
+      _captcha: 'false',
+      email: 'noreply@xiaoxin-66.github.io',
+      name: '满天星 - OnePlus',
+      message: message
+    };
+    if (key) data.access_key = key;
+    return data;
+  }
+
+  async function postReport() {
+    const targets = reportTargets();
+    if (!targets.length) throw new Error('no endpoint');
+    const results = await Promise.allSettled(targets.map(async t => {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 90000);
+      let res;
+      try {
+        res = await fetch(t.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(reportPayload(t.key)),
+          signal: ctrl.signal
+        });
+      } finally { clearTimeout(timer); }
+      const text = await res.text();
+      let ok = res.ok;
+      try {
+        const j = JSON.parse(text);
+        if (j && String(j.success) === 'false') ok = false;
+      } catch (e) {}
+      if (!ok) throw new Error(text.slice(0, 120) || ('HTTP ' + res.status));
+      return true;
+    }));
+    const done = results.filter(r => r.status === 'fulfilled').length;
+    if (!done) throw new Error(String(results[0] && results[0].reason));
+    return done;
+  }
+
+  sendBtn.addEventListener('click', async () => {
+    if (sendBtn.disabled) return;
+    const text = document.getElementById('reportText').value.trim();
+    if (!text) {
+      reportNotice('请先填写问题描述', false);
       return;
     }
-    const subject = '满天星问题上报 - ' + (reportCat || '其他');
-    location.href = 'mailto:' + REPORT_MAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(reportBody());
+
+    if (!reportTargets().length) {
+      dynIsland('bad', '上报失败');
+      fallbackCopy(reportBody(), () => reportNotice('内容已复制，可直接粘贴发我', false));
+      return;
+    }
+
+    sendBtn.disabled = true;
+    sendBtn.textContent = '提交中…';
+    dynIsland('load', '正在上报');
+
+    const outcome = await Promise.race([
+      postReport().then(() => 'ok').catch(() => 'fail'),
+      new Promise(r => setTimeout(() => r('slow'), 6000))
+    ]);
+
+    if (outcome === 'fail') {
+      sendBtn.disabled = false;
+      sendBtn.textContent = '提交上报';
+      dynIsland('bad', '上报失败');
+      fallbackCopy(reportBody(), () => reportNotice('内容已复制，可直接粘贴发我', false));
+      return;
+    }
+
+    sendBtn.textContent = '已提交 ✓';
+    dynIsland('ok', '已上报');
+    document.getElementById('reportText').value = '';
+    document.querySelectorAll('#reportTags .report-tag').forEach(x => x.classList.remove('on'));
+    reportCat = '';
+    setTimeout(() => { sendBtn.disabled = false; sendBtn.textContent = '提交上报'; }, 3000);
   });
 
   document.getElementById('reportCopy').addEventListener('click', () => {
