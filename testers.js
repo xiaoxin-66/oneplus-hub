@@ -10,6 +10,17 @@ window.TESTER_LIST = [
   '@h',
   '@狗修金',
   '@₍ᐢ..ᐢ₎',
+  '@豆包',
+  '@大肥鱼',
+  '@GTP'
+];
+
+window.DEV_LIST = [
+  '@灰渺',
+  '@豆包',
+  '@DeepSeek',
+  '@小新智多星',
+  '@李哥',
 ];
 
 window.TESTER_TEXT = {
