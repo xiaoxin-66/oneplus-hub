@@ -14,7 +14,8 @@
   var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var cores = navigator.hardwareConcurrency || 4;
   var LOW = cores <= 4;
-  var DPR = Math.min(window.devicePixelRatio || 1, LOW ? 1.35 : 2);
+  var MOBILE = /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(navigator.userAgent || '');
+  var DPR = Math.min(window.devicePixelRatio || 1, MOBILE ? 1.5 : (LOW ? 1.35 : 2));
 
   function mkShader(type, src) {
     var s = gl.createShader(type);
@@ -116,6 +117,7 @@
 
 
   /* ===== 黑洞外观参数：只改这里，别动下面的着色器 ===== */
+  var SHOW_WEBGL_MET = false; // 流星用原来的 CSS 版；想用回 WebGL 流星改成 true
   var BH_Y = 0.700;          // 竖直位置 0~1，越大越靠下
   var BH_R = 0.094;          // 半径，屏幕短边的比例
   var BH_IDLE = 0.18;        // 静息亮度（0.10 很淡 / 0.18 默认 / 0.30 很扎眼）
@@ -132,7 +134,7 @@
   var pBH = mkProg(
     'attribute vec2 aP;uniform vec2 uC;uniform vec2 uHalf;varying vec2 vUv;' +
     'void main(){vUv=aP;gl_Position=vec4(uC+aP*uHalf,0.0,1.0);}',
-    'precision highp float;varying vec2 vUv;uniform float uT;uniform float uI;' +
+    'precision highp float;varying vec2 vUv;uniform float uT;uniform float uI;uniform float uIA;' +
       'const float D=10.0;' +
       'const float FL=10.0;' +
       'const float INC=0.22;' +
@@ -140,8 +142,9 @@
       'const float ROUT=3.55;' +
       'const float TH=0.100;' +
       'void main(){' +
-        'vec2 p=vUv*8.0;' +
+        'vec2 p=vUv*4.4;' +
         'float rs=length(p);' +
+        'if(rs>4.1){gl_FragColor=vec4(0.0);return;}' +
         'vec3 cw=vec3(0.0,-sin(INC),cos(INC));' +
         'vec3 cu=vec3(1.0,0.0,0.0);' +
         'vec3 cv=vec3(0.0,cos(INC),sin(INC));' +
@@ -195,7 +198,7 @@
         '+vec3(1.00,0.84,0.60)*(arc+arc2);' +
         'float a=clamp(da*0.9+halo*0.52+ring*0.55+arc*0.30+arc2*0.24,0.0,1.0);' +
         'emit*=uI;' +
-        'a=max(a,hole*clamp(pow(uI,2.6),0.0,1.0));' +
+        'a=max(a,hole*clamp(uIA,0.0,1.0));' +
         'gl_FragColor=vec4(emit,a);' +
       '}'
   );
@@ -222,7 +225,7 @@
     bh: {
       aP: gl.getAttribLocation(pBH, 'aP'), uC: gl.getUniformLocation(pBH, 'uC'),
       uHalf: gl.getUniformLocation(pBH, 'uHalf'), uT: gl.getUniformLocation(pBH, 'uT'),
-      uI: gl.getUniformLocation(pBH, 'uI')
+      uI: gl.getUniformLocation(pBH, 'uI'), uIA: gl.getUniformLocation(pBH, 'uIA')
     }
   };
 
@@ -381,7 +384,7 @@
     var f = 1 / Math.tan((55 * Math.PI / 180) / 2), n = 0.1, fa = 40;
     proj = new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (fa + n) / (n - fa), -1, 0, 0, (2 * fa * n) / (n - fa), 0]);
     if (!rocks.length) initRocks();
-    buildStars(LOW ? 760 : (W > 820 ? 1800 : 1200));
+    buildStars(MOBILE ? 900 : (LOW ? 760 : (W > 820 ? 1800 : 1200)));
   }
 
   var LIGHT = vn([0.42, 0.74, 0.52]);
@@ -432,6 +435,11 @@
   function drawFrame(now) {
     requestAnimationFrame(drawFrame);
     if (hidden) return;
+    /* UI 碎裂动画期间把背景降到 ~30fps，把 GPU 让给碎片层（首帧必须画，否则 gl-on 加不上） */
+    if (started && window.__fxBusy) {
+      if (now - (drawFrame._sk || 0) < 34) return;
+      drawFrame._sk = now;
+    }
     /* 名单浮层打开时冻结背景：全屏 backdrop-filter 叠加持续动画会掉帧 */
     if (sheetEl && sheetEl.classList.contains('show')) { last = now; return; }
     if (!t0) { t0 = now; last = now; }
@@ -500,8 +508,8 @@
     gl.uniform2f(L.star.uDrift, Math.sin(T * 0.07) * 0.03, Math.cos(T * 0.055) * 0.024);
     gl.drawArrays(gl.POINTS, 0, starN);
 
-    /* 4. 流星 */
-    if (!reduced) {
+    /* 4. 流星：改用原来的 common.js + common.css 版本，这里的 WebGL 流星默认关闭 */
+    if (SHOW_WEBGL_MET && !reduced) {
       attribOff(3);
       gl.useProgram(pMet);
       gl.uniform3f(L.met.uC, 0.86, 0.93, 1.0);
@@ -554,9 +562,10 @@
       gl.useProgram(pBH);
       var rp = Math.max(32, Math.min(W, H) * BH_R);
       gl.uniform2f(L.bh.uC, 0, 1 - BH_Y * 2);
-      gl.uniform2f(L.bh.uHalf, 24 * rp / W, 24 * rp / H);
+      gl.uniform2f(L.bh.uHalf, 13.2 * rp / W, 13.2 * rp / H);
       gl.uniform1f(L.bh.uT, T);
       gl.uniform1f(L.bh.uI, holeI);
+      gl.uniform1f(L.bh.uIA, holeI > 0.0001 ? Math.pow(holeI, 2.6) : 0);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.bindBuffer(gl.ARRAY_BUFFER, unitQuad);
       gl.enableVertexAttribArray(L.bh.aP);

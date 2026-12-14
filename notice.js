@@ -32,7 +32,7 @@
     'background:linear-gradient(180deg,rgba(255,206,120,.13),rgba(255,255,255,.03) 70%,rgba(255,255,255,0));',
     'border:1px solid rgba(255,200,120,.26);',
     'box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 22px -18px rgba(255,170,60,.9);}',
-    '.nb-bar::after{content:"";position:absolute;inset:0;pointer-events:none;',
+    '.nb-bar::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;',
     'background:radial-gradient(120% 80% at 0% 0%,rgba(255,196,92,.16),transparent 62%);}',
     '.nb-bar:active{transform:scale(.985);transition:transform .18s ease;}',
     '.nb-ic{position:relative;z-index:1;flex:0 0 auto;width:15px;height:15px;border-radius:50%;display:grid;place-items:center;',
@@ -83,6 +83,16 @@
     '.dl-cap.tap{animation:dlTap .32s ease;}',
     '#testerTitle,#testerSub,#testerBadge{will-change:opacity,transform;}',
     '@keyframes dlTap{0%{transform:scale(1);}40%{transform:scale(.9);}100%{transform:scale(1);}}',
+    'html{touch-action:manipulation;-webkit-tap-highlight-color:transparent;}',
+    '.card,.card-inner{transform:translateZ(0);backface-visibility:hidden;-webkit-backface-visibility:hidden;}',
+    '.sheet{transform:translateZ(0);backface-visibility:hidden;will-change:transform,opacity;}',
+    '.sheet-mask{backface-visibility:hidden;will-change:opacity;}',
+    '.t-node{transform:translateZ(0);backface-visibility:hidden;}',
+    '.t-name{backface-visibility:hidden;}',
+    '.sheet-field,.nb-list,.sheet{overscroll-behavior:contain;}',
+    '.sheet-field,.nb-list{-webkit-overflow-scrolling:touch;}',
+    'html.ui-busy .card *,html.ui-busy .planet,html.ui-busy .station-slot,html.ui-busy .bh-disk{animation-play-state:paused !important;}',
+    '@media (max-width:620px){.sheet-mask{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);background:rgba(2,3,10,.70);}}',
     '#nbSheet{pointer-events:auto;height:auto;max-height:80vh;background:linear-gradient(180deg,rgba(12,14,30,.985) 0%,rgba(5,6,14,.995) 58%,#04050c 100%);}',
     '#nbSheet.show{pointer-events:auto;}'
   ].join('');
@@ -512,11 +522,13 @@
       var fs = Math.max(10.5, far ? fit * dlRnd(.74, .84) : fit * dlRnd(.92, 1.02));
       nodes.push(dlNode(name, cx, cy, fs, DL_PAL[i % DL_PAL.length], false, far));
     });
+    nodes.forEach(function (el) {
+      dlField.appendChild(el);
+    });
     void dlField.offsetHeight;
     nodes.forEach(function (el, i) {
-      el.style.transitionDelay = (0.05 + i * 0.022).toFixed(2) + 's';
+      el.style.transitionDelay = (0.05 + i * 0.03).toFixed(2) + 's';
       el.style.opacity = '1';
-      dlField.appendChild(el);
     });
     if (footEl) {
       footEl.innerHTML = '共 <b>' + list.length + '</b> ' + (dlMode === 'dev' ? '位开发者 · 开发组名单' : (T.foot || '位测试者 · 名单持续更新'));
@@ -549,7 +561,7 @@
     setTimeout(function () {
       dlCap.style.transition = '';
       dlCap.style.width = '';
-    }, 340);
+    }, 360);
   }
 
   var dlBusy = false;
@@ -606,10 +618,9 @@
     var n = nodes.length;
     for (var i = 0; i < n; i++) {
       (function (el, k) {
-        el.style.transition = 'opacity .14s ease,filter .14s ease';
+        el.style.transition = 'opacity .14s ease';
         el.style.transitionDelay = (k * 0.004).toFixed(3) + 's';
         el.style.opacity = '0';
-        el.style.filter = 'blur(3px)';
       })(nodes[i], i);
     }
     fadeOut();
@@ -621,6 +632,36 @@
       dlBusy = false;
     }, wait);
   }
+
+
+  var perfRaf = 0;
+
+  function perfBusy() {
+    perfRaf = 0;
+    var on = !!(document.querySelector('.sheet.show') || document.querySelector('.sheet-mask.show'));
+    var de = document.documentElement;
+    if (on) de.classList.add('ui-busy');
+    else de.classList.remove('ui-busy');
+  }
+
+  function perfWatch() {
+    ['testerSheet', 'sheetMask', 'nbSheet', 'nbMask'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el || el.__perfObs) return;
+      el.__perfObs = true;
+      new MutationObserver(function () {
+        if (!perfRaf) perfRaf = requestAnimationFrame(perfBusy);
+      }).observe(el, { attributes: true, attributeFilter: ['class'] });
+    });
+    perfBusy();
+  }
+
+  window.__perf = {
+    busy: function () { perfBusy(); return document.documentElement.classList.contains('ui-busy'); },
+    refresh: perfWatch
+  };
+
+  setTimeout(perfWatch, 260);
 
   function dlMount() {
     var host = document.querySelector('#testerSheet .sheet-head');
