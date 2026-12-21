@@ -17,8 +17,9 @@ window.TESTER_LIST = [
 
 window.DEV_LIST = [
   '@灰渺',
-  '@豆包',
-  '@DeepSeek',
+  '@豆包专业版',
+  '@DeepSeek4.0Pro',
+  '@CatGTP6.3Astra
   '@小新智多星',
   '@李哥',
 ];
