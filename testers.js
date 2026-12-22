@@ -18,10 +18,10 @@ window.TESTER_LIST = [
 window.DEV_LIST = [
   '@灰渺',
   '@豆包专业版',
-  '@DeepSeek4.0Pro',
-  '@CatGTP6.3Astra
+  '@DeepSeek4.1',
+  '@CatGTP6.3Astra',
   '@小新智多星',
-  '@李哥',
+  '@李哥'
 ];
 
 window.TESTER_TEXT = {
