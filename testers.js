@@ -12,7 +12,8 @@ window.TESTER_LIST = [
   '@₍ᐢ..ᐢ₎',
   '@豆包',
   '@大肥鱼',
-  '@GTP'
+  '@GTP',
+  '@QiuQiu',
 ];
 
 window.DEV_LIST = [
@@ -21,7 +22,8 @@ window.DEV_LIST = [
   '@DeepSeek4.1',
   '@CatGTP6.3Astra',
   '@小新智多星',
-  '@李哥'
+  '@李哥',
+  '@QiuQiu'
 ];
 
 window.TESTER_TEXT = {
