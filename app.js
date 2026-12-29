@@ -93,7 +93,6 @@ if (!applyData()) {
     bhBusy = true;
     setView(type);
     curView = type;
-    playEntering(type);
     window.uiEnter(780);
     setTimeout(function () { bhBusy = false; }, 820);
   }

@@ -536,6 +536,9 @@
   }
 
   function enter(ms) {
+    // 漩涡吐出本身已经包含新视图内容，清掉旧版 app.js 可能加的 entering 内容浮起动画
+    var ents = document.querySelectorAll('.view-container.entering');
+    for (var ei = 0; ei < ents.length; ei++) ents[ei].classList.remove('entering');
     if (reducedMotion()) {
       card.style.opacity = '1';
       card.style.transform = 'none';
@@ -566,43 +569,8 @@
   }
 
   function collapse(cb, ms) {
-    if (reducedMotion()) {
-      card.style.opacity = '0';
-      if (cb) cb();
-      return;
-    }
-    fxShock('suck');
-    var total = Math.max(780, Math.min(1150, ms ? ms * 2.1 : 1000));
-    var fired = false;
-    function once() { if (fired) return; fired = true; if (cb) cb(); }
-
-    var rect = card.getBoundingClientRect();
-    if (!rect || rect.height < 20) {
-      card.style.opacity = '0';
-      if (cb) setTimeout(cb, 60);
-      return;
-    }
-    if (!OKGL) { fbOut(Math.min(520, total * 0.5), once); card.style.opacity = '0'; return; }
-
-    killAnims();
-    dir = Math.random() < 0.5 ? -1 : 1;
-    card.style.transform = 'none';
-    card.style.opacity = '1';
-
-    getTex(rect, function (ok) {
-      if (!ok) { fbOut(total, function () { card.style.opacity = '0'; once(); }); return; }
-      build(rect);
-      if (!texFits() || !uploadTex()) { fbOut(total, function () { card.style.opacity = '0'; once(); }); return; }
-      start('out', total, function () { card.style.opacity = '0'; once(); });
-      if (bh) bh.punch(2.2);
-    });
-
-    setTimeout(function () {
-      if (fired) return;
-      stop();
-      card.style.opacity = '0';
-      once();
-    }, Math.round(total * 1.8) + 520);
+    // 吸入动画已移除：旧版 app.js 仍可能调用 uiCollapse，这里直接放行，只保留吐出
+    if (cb) cb();
   }
 
   window.uiEnter = enter;

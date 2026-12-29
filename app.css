@@ -683,6 +683,9 @@ html.fx-busy .notice-track, html.fx-busy .scan-line,
 html.fx-busy .tag-paid.unlocked::after, html.fx-busy .btn-suki::before {
   animation-play-state: paused !important;
 }
+/* 漩涡吐出已经包含新视图内容，转场期间不再重复播放内容浮起动画 */
+html.fx-busy .view-container.entering > *,
+html.fx-busy .view-container.entering .btns > .btn { animation: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .fx-shock { display: none !important; }
