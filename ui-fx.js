@@ -17,7 +17,7 @@
     cv.setAttribute('aria-hidden', 'true');
     document.body.appendChild(cv);
   }
-  cv.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;display:none;z-index:60;pointer-events:none;';
+  cv.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;display:block;z-index:60;pointer-events:none;';
 
   var DPR = Math.min(LOW ? 1 : (MOBILE ? 1.25 : 1.5), window.devicePixelRatio || 1);
   var TDP = DPR;
@@ -216,6 +216,13 @@
 
   var cache = {};
 
+  function cardSig() {
+    var t = card.textContent || '';
+    var e = document.getElementById('err');
+    if (e && e.textContent) t = t.replace(e.textContent, '');
+    return t;
+  }
+
   function visibleViewId() {
     var els = document.querySelectorAll('.view-container');
     for (var i = 0; i < els.length; i++) {
@@ -224,19 +231,12 @@
     return '';
   }
 
-  function rectNear(e, r) {
-    return !!e && !!r &&
-      Math.abs(e.x - r.left) < 1.5 &&
-      Math.abs(e.y - r.top) < 1.5 &&
-      Math.abs(e.w - r.width) < 2.5 &&
-      Math.abs(e.h - r.height) < 2.5;
-  }
-
-  // 只读缓存：命中就复用上次离屏快照，避免切视图时反复做 SVG 光栅化（会卡背景）
+  // 只读缓存：快照只存卡片内容，位置随当前 rect 平移（页面滚动/地址栏伸缩也能命中）
   function lookupTex(rect) {
     var e = cache[visibleViewId()];
-    if (e && e.sig === (card.textContent || '') && rectNear(e, rect)) {
-      tex = e;
+    if (e && e.sig === cardSig() && !!rect &&
+        Math.abs(e.w - rect.width) < 2.5 && Math.abs(e.h - rect.height) < 2.5) {
+      tex = { c: e.c, x: rect.left, y: rect.top, w: e.w, h: e.h, sig: e.sig };
       return true;
     }
     tex = null;
@@ -255,7 +255,7 @@
     if (texBusy || !rect || rect.height < 20) { if (cb) cb(); return; }
     texBusy = true;
     var w = rect.width, h = rect.height;
-    var vk = visibleViewId(), sig = card.textContent || '';
+    var vk = visibleViewId(), sig = cardSig();
     var html = '';
     try { html = new XMLSerializer().serializeToString(card); } catch (e) { html = ''; }
     if (!html) { texBusy = false; if (cb) cb(); return; }
@@ -325,7 +325,7 @@
     if (!OKGL || reducedMotion() || document.hidden) return;
     if (window.__fxBusy || raf || phase !== 'idle' || texBusy ||
         document.documentElement.classList.contains('ui-busy') ||
-        performance.now() - lastAct < 1500) {
+        (lastAct && performance.now() - lastAct < 1500)) {
       prefetchTimer = setTimeout(prefetchNow, 600);
       return;
     }
@@ -345,6 +345,31 @@
       }
       prefetchNow();
     }, delay == null ? 700 : delay);
+  }
+
+  // 取当前视图快照：命中缓存直接用；否则现拍（createImageBitmap 光栅化不占主线程），
+  // 超时仍失败就回退 CSS 动画。
+  function getTex(rect, cb) {
+    if (lookupTex(rect)) { cb(true); return; }
+    var done = false;
+    var timer = setTimeout(function () { finish(false); }, 900);
+    function finish(ok) {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      cb(ok);
+    }
+    function attempt() {
+      if (done) return;
+      if (lookupTex(rect)) { finish(true); return; }
+      if (texBusy) { setTimeout(attempt, 50); return; }
+      capture(rect, function () {
+        if (done) return;
+        if (lookupTex(rect)) finish(true);
+        else finish(false);
+      });
+    }
+    attempt();
   }
 
   function build(rect) {
@@ -475,7 +500,6 @@
   }
 
   function fxShow(on) {
-    cv.style.display = on ? 'block' : 'none';
     if (on) document.documentElement.classList.add('fx-busy');
     else document.documentElement.classList.remove('fx-busy');
   }
@@ -533,13 +557,12 @@
     card.style.opacity = '0';
     if (bh) bh.punch(2.3);
 
-    // 刚加载完就尽快在后台把当前视图拍好（createImageBitmap 光栅化不占主线程）
-    var pfDelay = performance.now() < 2500 ? 300 : total + 700;
-    if (!lookupTex(rect)) { fbIn(total); schedulePrefetch(pfDelay); return; }
-    build(rect);
-    if (!texFits()) { fbIn(total); schedulePrefetch(pfDelay); return; }
-    if (!uploadTex()) { fbIn(total); schedulePrefetch(pfDelay); return; }
-    start('in', total, null);
+    getTex(rect, function (ok) {
+      if (!ok) { fbIn(total); schedulePrefetch(total + 700); return; }
+      build(rect);
+      if (!texFits() || !uploadTex()) { fbIn(total); schedulePrefetch(total + 700); return; }
+      start('in', total, null);
+    });
   }
 
   function collapse(cb, ms) {
@@ -566,17 +589,13 @@
     card.style.transform = 'none';
     card.style.opacity = '1';
 
-    if (!lookupTex(rect)) {
-      fbOut(total, function () { card.style.opacity = '0'; once(); });
-    } else {
+    getTex(rect, function (ok) {
+      if (!ok) { fbOut(total, function () { card.style.opacity = '0'; once(); }); return; }
       build(rect);
-      if (!texFits() || !uploadTex()) {
-        fbOut(total, function () { card.style.opacity = '0'; once(); });
-      } else {
-        start('out', total, function () { card.style.opacity = '0'; once(); });
-        if (bh) bh.punch(2.2);
-      }
-    }
+      if (!texFits() || !uploadTex()) { fbOut(total, function () { card.style.opacity = '0'; once(); }); return; }
+      start('out', total, function () { card.style.opacity = '0'; once(); });
+      if (bh) bh.punch(2.2);
+    });
 
     setTimeout(function () {
       if (fired) return;
