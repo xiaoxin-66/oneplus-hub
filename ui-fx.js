@@ -608,7 +608,7 @@
   window.uiEnter = enter;
   window.uiCollapse = collapse;
   window.uiReset = function () {
-    collapse(function () { setTimeout(function () { enter(860); }, 110); }, 950);
+    enter(860);
   };
   window.__uiFxStop = stop;
   window.uiStopFx = stop;

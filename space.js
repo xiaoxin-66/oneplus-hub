@@ -120,15 +120,14 @@
   var SHOW_WEBGL_MET = false; // 流星用原来的 CSS 版；想用回 WebGL 流星改成 true
   var BH_Y = 0.700;          // 竖直位置 0~1，越大越靠下
   var BH_R = 0.094;          // 半径，屏幕短边的比例
-  var BH_IDLE = 0.18;        // 静息亮度（0.10 很淡 / 0.18 默认 / 0.30 很扎眼）
-  var BH_IDLE_REPORT = 0.07; // 上报页静息亮度（字多用小值）
-  var BH_RING = 1.20;        // 光子环亮度
-  var BH_DISK = 0.78;        // 吸积盘亮度
-  var BH_HALO = 0.46;        // 外圈冷蓝光晕
-  /* 想换风格就整行替换上面的值：
-     电影感重  BH_IDLE=0.26 BH_RING=1.70 BH_DISK=1.00 BH_HALO=0.55
-     很淡很轻  BH_IDLE=0.12 BH_RING=0.85 BH_DISK=0.55 BH_HALO=0.30
-     更大更近  BH_R=0.115 BH_Y=0.720 */
+  var BH_IDLE = 0.78;        // 常驻亮度：黑洞一直显示，不再只在转场时亮起
+  var BH_IDLE_REPORT = 0.52; // 上报页常驻亮度（字多用小值）
+  var BH_RING = 1.35;        // 光子环亮度
+  var BH_DISK = 0.92;        // 吸积盘亮度
+  var BH_HALO = 0.55;        // 外圈冷蓝光晕
+  /* 黑洞常驻显示；想换风格就整行替换上面的值：
+     更亮更近  BH_IDLE=0.95 BH_RING=1.60 BH_DISK=1.05 BH_HALO=0.62 BH_R=0.108
+     更淡一些  BH_IDLE=0.55 BH_RING=1.10 BH_DISK=0.75 BH_HALO=0.45 */
 
   /* ---------- 黑洞：真实 3D 吸积盘（射线求交 + 厚度积分） ---------- */
   var pBH = mkProg(
@@ -137,10 +136,10 @@
     'precision highp float;varying vec2 vUv;uniform float uT;uniform float uI;uniform float uIA;' +
       'const float D=10.0;' +
       'const float FL=10.0;' +
-      'const float INC=0.22;' +
+      'const float INC=0.30;' +
       'const float RIN=1.30;' +
       'const float ROUT=3.55;' +
-      'const float TH=0.100;' +
+      'const float TH=0.120;' +
       'void main(){' +
         'vec2 p=vUv*4.4;' +
         'float rs=length(p);' +
@@ -166,8 +165,8 @@
           'vec3 Hm=C+rd*tm;' +
           'float rho0=length(Hm.xz);' +
           'if(tf>tn&&rho0<ROUT+0.9){' +
-            'float stp=(tf-tn)/5.0;' +
-            'for(int i=0;i<5;i++){' +
+            'float stp=(tf-tn)/7.0;' +
+            'for(int i=0;i<7;i++){' +
               'float t=tn+stp*(float(i)+0.5);' +
               'vec3 H=C+rd*t;' +
               'float rho=length(H.xz);' +
@@ -391,7 +390,7 @@
 
   /* 黑洞参数与对 UI 暴露的控制口 */
   var BH_Y = 0.700;
-  var holeI = 0, holeTarget = 0.24, holeTimer = 0, idleI = 0.24;
+  var holeI = 0, holeTarget = BH_IDLE, holeTimer = 0, idleI = BH_IDLE;
   function holePulse(v, backTo, ms) {
     holeTarget = v;
     clearTimeout(holeTimer);
@@ -400,11 +399,16 @@
   window.__bh = {
     punch: function (v) { holePulse(typeof v === 'number' ? v : 2.1, idleI, 760); },
     set: function (v) { holeTarget = v; },
-    idle: function (v) { idleI = v; if (holeTarget < 0.7) holeTarget = v; },
+    idle: function (v) {
+      var atIdle = holeTarget <= idleI + 0.01;
+      idleI = v;
+      if (atIdle) holeTarget = v;
+    },
     idleFor: function (type) {
       var v = (type === 'report' ? BH_IDLE_REPORT : BH_IDLE);
+      var atIdle = holeTarget <= idleI + 0.01;
       idleI = v;
-      if (holeTarget < 0.7) holeTarget = v;
+      if (atIdle) holeTarget = v;
     },
     low: LOW
   };
@@ -565,7 +569,7 @@
       gl.uniform2f(L.bh.uHalf, 13.2 * rp / W, 13.2 * rp / H);
       gl.uniform1f(L.bh.uT, T);
       gl.uniform1f(L.bh.uI, holeI);
-      gl.uniform1f(L.bh.uIA, holeI > 0.0001 ? Math.pow(holeI, 2.6) : 0);
+      gl.uniform1f(L.bh.uIA, holeI > 0.0001 ? Math.min(1, holeI * 1.5) : 0);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.bindBuffer(gl.ARRAY_BUFFER, unitQuad);
       gl.enableVertexAttribArray(L.bh.aP);

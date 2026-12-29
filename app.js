@@ -86,20 +86,16 @@ if (!applyData()) {
     if (bhBusy) { setTimeout(function () { showView(type); }, 100); return; }
 
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || typeof window.uiCollapse !== 'function') {
+    if (reduce || typeof window.uiEnter !== 'function') {
       setView(type); curView = type; return;
     }
 
     bhBusy = true;
-    window.uiCollapse(function () {
-      setView(type);
-      curView = type;
-      playEntering(type);
-      setTimeout(function () {
-        window.uiEnter(780);
-        setTimeout(function () { bhBusy = false; }, 820);
-      }, 120);
-    }, 480);
+    setView(type);
+    curView = type;
+    playEntering(type);
+    window.uiEnter(780);
+    setTimeout(function () { bhBusy = false; }, 820);
   }
 
   window.addEventListener('pageshow', function(event) {
