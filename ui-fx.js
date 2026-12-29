@@ -105,6 +105,22 @@
   fit();
   window.addEventListener('resize', fit);
 
+  var shockEl = null;
+  function fxShock(mode) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!shockEl) {
+      shockEl = document.createElement('div');
+      shockEl.className = 'fx-shock';
+      shockEl.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(shockEl);
+    }
+    shockEl.style.left = hole.x + 'px';
+    shockEl.style.top = hole.y + 'px';
+    shockEl.classList.remove('suck', 'burst');
+    void shockEl.offsetWidth;
+    shockEl.classList.add(mode);
+  }
+
   var raf = 0, shards = [], dir = 1, box = null;
   var curCO = 0, pendingAlign = 0, lastT = 0;
 
@@ -515,7 +531,7 @@
     gl.clear(gl.COLOR_BUFFER_BIT);
 
     if (reverse) {
-      curCO = clamp01((p - 0.94) / 0.06);
+      curCO = clamp01((p - 0.78) / 0.22);
       card.style.opacity = curCO.toFixed(3);
     } else {
       curCO = 0;
@@ -601,6 +617,7 @@
   }
 
   function enter(ms) {
+    fxShock('burst');
     if (!OKGL) { fbIn(Math.max(560, ms || 800)); return; }
     killAnims();
     var total = Math.max(620, ms || 860);
@@ -633,6 +650,7 @@
   }
 
   function collapse(cb, ms) {
+    fxShock('suck');
     var total = Math.max(780, Math.min(1150, ms ? ms * 2.1 : 1000));
     var fired = false;
     function once() { if (fired) return; fired = true; if (cb) cb(); }

@@ -61,6 +61,17 @@ if (!applyData()) {
     window.scrollTo(0, 0);
   }
 
+  // 新视图入场：给容器加 entering，让内容在黑洞吐出卡片时依次浮起
+  function playEntering(type) {
+    Object.keys(views).forEach(function (k) { if (views[k]) views[k].classList.remove('entering'); });
+    var v = views[type];
+    if (!v) return;
+    void v.offsetWidth;
+    v.classList.add('entering');
+    clearTimeout(playEntering._t);
+    playEntering._t = setTimeout(function () { v.classList.remove('entering'); }, 1700);
+  }
+
   var cardEl = document.querySelector('.card');
   function bhPopIn() {
     if (!bhEl) return;
@@ -83,6 +94,7 @@ if (!applyData()) {
     window.uiCollapse(function () {
       setView(type);
       curView = type;
+      playEntering(type);
       setTimeout(function () {
         window.uiEnter(780);
         setTimeout(function () { bhBusy = false; }, 820);
