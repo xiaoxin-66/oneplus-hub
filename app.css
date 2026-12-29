@@ -674,6 +674,16 @@ button.verify, .report-tag, .back-icon { position: relative; overflow: hidden; }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+/* 转场期间卡片被 WebGL 接管（DOM 不可见）：暂停装饰性循环动画，把绘制让给背景 */
+html.fx-busy .card::before, html.fx-busy .card::after,
+html.fx-busy .logo::before, html.fx-busy .logo::after,
+html.fx-busy .head h1, html.fx-busy .dot,
+html.fx-busy .update-badge, html.fx-busy .update-badge .update-dot,
+html.fx-busy .notice-track, html.fx-busy .scan-line,
+html.fx-busy .tag-paid.unlocked::after, html.fx-busy .btn-suki::before {
+  animation-play-state: paused !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fx-shock { display: none !important; }
   .view-container.entering > *,

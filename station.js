@@ -256,6 +256,7 @@ document.addEventListener('visibilitychange',function(){vis=!document.hidden;});
 function loop(now){
   requestAnimationFrame(loop);
   if(!vis)return;
+  if(document.documentElement.classList.contains('fx-busy'))return;
   if(!start)start=now;
   if(now-lastT<32)return;
   lastT=now;

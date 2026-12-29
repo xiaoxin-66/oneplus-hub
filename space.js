@@ -435,8 +435,8 @@
   function drawFrame(now) {
     requestAnimationFrame(drawFrame);
     if (hidden) return;
-    /* UI 碎裂动画期间把背景降到 ~30fps，把 GPU 让给碎片层（首帧必须画，否则 gl-on 加不上） */
-    if (started && window.__fxBusy) {
+    /* 只有低端机在 UI 转场期间把背景降到 ~30fps；中高端保持 60fps，避免切视图时背景发卡 */
+    if (started && window.__fxBusy && LOW) {
       if (now - (drawFrame._sk || 0) < 34) return;
       drawFrame._sk = now;
     }

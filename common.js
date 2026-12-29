@@ -309,6 +309,7 @@
 
   function frame(tms) {
     if (!running) return;
+    if (document.documentElement.classList.contains('fx-busy')) { rafId = requestAnimationFrame(frame); return; }
     const time = tms / 1000;
     const phase = time * 0.22;
     if (!cssW) resize();

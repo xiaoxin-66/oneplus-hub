@@ -17,10 +17,10 @@
     cv.setAttribute('aria-hidden', 'true');
     document.body.appendChild(cv);
   }
-  cv.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;display:block;z-index:60;pointer-events:none;';
+  cv.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;display:none;z-index:60;pointer-events:none;';
 
-  var DPR = Math.min(MOBILE || LOW ? 1.5 : 2, window.devicePixelRatio || 1);
-  var TDP = Math.min(3, Math.max(DPR, window.devicePixelRatio || 1));
+  var DPR = Math.min(LOW ? 1 : (MOBILE ? 1.25 : 1.5), window.devicePixelRatio || 1);
+  var TDP = DPR;
   var VW = 0, VH = 0, hole = { x: 0, y: 0 };
 
   function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
@@ -32,6 +32,7 @@
   var quad = null;
 
   function glInit() {
+    texGL = null; texReady = false;
     try {
       var o = {
         alpha: true, antialias: true, depth: false, stencil: false,
@@ -123,9 +124,14 @@
   if (gl) {
     cv.addEventListener('webglcontextlost', function (e) {
       try { e.preventDefault(); } catch (err) {}
+      OKGL = false;
       stop();
       card.style.opacity = '1';
       card.style.transform = 'none';
+    }, false);
+    cv.addEventListener('webglcontextrestored', function () {
+      OKGL = glInit();
+      if (OKGL) fit();
     }, false);
   }
 
@@ -208,13 +214,33 @@
     return out;
   }
 
-  function texOk(rect, sig) {
-    return !!tex && !!rect &&
-      Math.abs(tex.x - rect.left) < 1.5 &&
-      Math.abs(tex.y - rect.top) < 1.5 &&
-      Math.abs(tex.w - rect.width) < 2.5 &&
-      Math.abs(tex.h - rect.height) < 2.5 &&
-      (sig === undefined || tex.sig === sig);
+  var cache = {};
+
+  function visibleViewId() {
+    var els = document.querySelectorAll('.view-container');
+    for (var i = 0; i < els.length; i++) {
+      if (els[i].style.display !== 'none') return els[i].id || '';
+    }
+    return '';
+  }
+
+  function rectNear(e, r) {
+    return !!e && !!r &&
+      Math.abs(e.x - r.left) < 1.5 &&
+      Math.abs(e.y - r.top) < 1.5 &&
+      Math.abs(e.w - r.width) < 2.5 &&
+      Math.abs(e.h - r.height) < 2.5;
+  }
+
+  // 只读缓存：命中就复用上次离屏快照，避免切视图时反复做 SVG 光栅化（会卡背景）
+  function lookupTex(rect) {
+    var e = cache[visibleViewId()];
+    if (e && e.sig === (card.textContent || '') && rectNear(e, rect)) {
+      tex = e;
+      return true;
+    }
+    tex = null;
+    return false;
   }
 
   function texFits() {
@@ -229,6 +255,7 @@
     if (texBusy || !rect || rect.height < 20) { if (cb) cb(); return; }
     texBusy = true;
     var w = rect.width, h = rect.height;
+    var vk = visibleViewId(), sig = card.textContent || '';
     var html = '';
     try { html = new XMLSerializer().serializeToString(card); } catch (e) { html = ''; }
     if (!html) { texBusy = false; if (cb) cb(); return; }
@@ -246,7 +273,7 @@
       html + '</div></foreignObject></svg>';
 
     var img = new Image();
-    function done(ok) {
+    function done(ok, src) {
       if (ok) {
         try {
           var c = document.createElement('canvas');
@@ -256,15 +283,30 @@
           var nw = img.naturalWidth || VW, nh = img.naturalHeight || VH;
           var sx = rect.left / VW * nw, sy = rect.top / VH * nh;
           var sw = w / VW * nw, sh = h / VH * nh;
-          g.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
-          tex = { c: c, x: rect.left, y: rect.top, w: w, h: h, sig: card.textContent || '' };
+          g.drawImage(src || img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+          tex = { c: c, x: rect.left, y: rect.top, w: w, h: h, sig: sig };
+          if (vk) cache[vk] = tex;
           if (gl) { texReady = false; }
         } catch (e) { tex = null; }
       } else { tex = null; }
       texBusy = false;
       if (cb) cb();
     }
-    img.onload = function () { done(true); };
+    img.onload = function () {
+      // 用 createImageBitmap 把 SVG 光栅化挪到主线程之外，避免预拍时背景卡顿
+      if (window.createImageBitmap) {
+        var p = null;
+        try { p = createImageBitmap(img); } catch (e) { p = null; }
+        if (p && typeof p.then === 'function') {
+          p.then(function (bmp) {
+            done(true, bmp);
+            try { if (bmp && bmp.close) bmp.close(); } catch (e) {}
+          }, function () { done(true); });
+          return;
+        }
+      }
+      done(true);
+    };
     img.onerror = function () { done(false); };
     var b64;
     try { b64 = btoa(unescape(encodeURIComponent(svg))); }
@@ -273,18 +315,36 @@
     else img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
 
-  function prepare(cb) {
-    var tries = 0;
-    function step() {
-      var r = card.getBoundingClientRect();
-      if (!r || r.height < 20) { cb(r); return; }
-      if (texOk(r)) { cb(r); return; }
-      if (tries > 6) { cb(r); return; }
-      tries++;
-      if (texBusy) { setTimeout(step, 40); return; }
-      capture(r, function () { setTimeout(step, 0); });
+  var prefetchTimer = 0;
+  var lastAct = 0;
+  ['pointerdown', 'touchstart', 'wheel', 'scroll', 'keydown'].forEach(function (ev) {
+    window.addEventListener(ev, function () { lastAct = performance.now(); }, { passive: true });
+  });
+  function prefetchNow() {
+    prefetchTimer = 0;
+    if (!OKGL || reducedMotion() || document.hidden) return;
+    if (window.__fxBusy || raf || phase !== 'idle' || texBusy ||
+        document.documentElement.classList.contains('ui-busy') ||
+        performance.now() - lastAct < 1500) {
+      prefetchTimer = setTimeout(prefetchNow, 600);
+      return;
     }
-    step();
+    var r = card.getBoundingClientRect();
+    if (!r || r.height < 20) return;
+    if (lookupTex(r)) return;
+    capture(r, null);
+  }
+  // 空闲时预拍当前视图，下次切换直接命中缓存；不在转场/加载关键路径上做光栅化
+  function schedulePrefetch(delay) {
+    if (!OKGL || reducedMotion()) return;
+    if (prefetchTimer) clearTimeout(prefetchTimer);
+    prefetchTimer = setTimeout(function () {
+      prefetchTimer = 0;
+      if (window.requestIdleCallback) {
+        try { window.requestIdleCallback(prefetchNow, { timeout: 1400 }); return; } catch (e) {}
+      }
+      prefetchNow();
+    }, delay == null ? 700 : delay);
   }
 
   function build(rect) {
@@ -380,14 +440,13 @@
     window.__fxBusy = 0;
     gl.viewport(0, 0, cv.width, cv.height);
     gl.clear(gl.COLOR_BUFFER_BIT);
+    fxShow(false);
     card.style.transform = 'none';
     card.style.opacity = wasOut ? '0' : '1';
     var cb = jobCb;
     jobCb = null;
     if (cb) cb();
-    setTimeout(function () {
-      if (!raf) capture(card.getBoundingClientRect(), null);
-    }, 360);
+    schedulePrefetch(600);
   }
 
   function start(m, ms, cb) {
@@ -398,6 +457,7 @@
     t0 = 0; lastT = 0; curCO = 0; pendingAlign = 1;
     jobCb = cb || null;
     window.__fxBusy = 1;
+    fxShow(true);
     card.style.opacity = '0';
     gl.viewport(0, 0, cv.width, cv.height);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -410,7 +470,14 @@
     window.__fxBusy = 0;
     texReady = false; box = null;
     if (gl) { gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT); }
+    fxShow(false);
     card.style.transform = 'none';
+  }
+
+  function fxShow(on) {
+    cv.style.display = on ? 'block' : 'none';
+    if (on) document.documentElement.classList.add('fx-busy');
+    else document.documentElement.classList.remove('fx-busy');
   }
 
   function killAnims() {
@@ -451,10 +518,11 @@
       return;
     }
     fxShock('burst');
+    var total = Math.max(620, ms || 860);
     if (!OKGL) { fbIn(Math.max(560, ms || 800)); return; }
     killAnims();
-    var total = Math.max(620, ms || 860);
-    if (card.getBoundingClientRect().height < 20) {
+    var rect = card.getBoundingClientRect();
+    if (!rect || rect.height < 20) {
       stop();
       card.style.opacity = '1';
       card.style.transform = 'none';
@@ -465,19 +533,13 @@
     card.style.opacity = '0';
     if (bh) bh.punch(2.3);
 
-    var started = false;
-    prepare(function (rect) {
-      if (started) return;
-      started = true;
-      if (!rect || rect.height < 20) { stop(); card.style.opacity = '1'; return; }
-      killAnims();
-      card.style.transform = 'none';
-      card.style.opacity = '0';
-      build(rect);
-      if (!tex || !texFits()) { fbIn(total); return; }
-      if (!uploadTex()) { fbIn(total); return; }
-      start('in', total, null);
-    });
+    // 刚加载完就尽快在后台把当前视图拍好（createImageBitmap 光栅化不占主线程）
+    var pfDelay = performance.now() < 2500 ? 300 : total + 700;
+    if (!lookupTex(rect)) { fbIn(total); schedulePrefetch(pfDelay); return; }
+    build(rect);
+    if (!texFits()) { fbIn(total); schedulePrefetch(pfDelay); return; }
+    if (!uploadTex()) { fbIn(total); schedulePrefetch(pfDelay); return; }
+    start('in', total, null);
   }
 
   function collapse(cb, ms) {
@@ -491,7 +553,8 @@
     var fired = false;
     function once() { if (fired) return; fired = true; if (cb) cb(); }
 
-    if (card.getBoundingClientRect().height < 20) {
+    var rect = card.getBoundingClientRect();
+    if (!rect || rect.height < 20) {
       card.style.opacity = '0';
       if (cb) setTimeout(cb, 60);
       return;
@@ -503,20 +566,17 @@
     card.style.transform = 'none';
     card.style.opacity = '1';
 
-    var started = false;
-    prepare(function (rect) {
-      if (started) return;
-      started = true;
-      if (!rect || rect.height < 20) { card.style.opacity = '0'; once(); return; }
-      killAnims();
-      card.style.transform = 'none';
-      card.style.opacity = '1';
+    if (!lookupTex(rect)) {
+      fbOut(total, function () { card.style.opacity = '0'; once(); });
+    } else {
       build(rect);
-      if (!tex || !texFits()) { fbOut(total, function () { card.style.opacity = '0'; once(); }); return; }
-      if (!uploadTex()) { fbOut(total, function () { card.style.opacity = '0'; once(); }); return; }
-      start('out', total, function () { card.style.opacity = '0'; once(); });
-      if (bh) bh.punch(2.2);
-    });
+      if (!texFits() || !uploadTex()) {
+        fbOut(total, function () { card.style.opacity = '0'; once(); });
+      } else {
+        start('out', total, function () { card.style.opacity = '0'; once(); });
+        if (bh) bh.punch(2.2);
+      }
+    }
 
     setTimeout(function () {
       if (fired) return;
@@ -543,5 +603,4 @@
 
   card.style.willChange = 'transform, opacity';
   enter(1000);
-  setTimeout(function () { if (!texBusy) capture(card.getBoundingClientRect(), null); }, 1600);
 })();
