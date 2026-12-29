@@ -715,3 +715,27 @@ if (!applyData()) {
 
 }
 bootSite();
+
+/* ===== 2026-12-29 动画精修：点按涟漪 ===== */
+(function () {
+  'use strict';
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var SEL = '.btn, button.verify, .report-tag, .back-icon';
+  document.addEventListener('pointerdown', function (e) {
+    var t = e.target;
+    var el = t && t.closest ? t.closest(SEL) : null;
+    if (!el || el.disabled) return;
+    var r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    var size = Math.max(r.width, r.height) * 2.2;
+    var x = (typeof e.clientX === 'number' ? e.clientX : r.left + r.width / 2) - r.left;
+    var y = (typeof e.clientY === 'number' ? e.clientY : r.top + r.height / 2) - r.top;
+    var s = document.createElement('span');
+    s.className = 'ui-ripple';
+    s.style.width = s.style.height = size + 'px';
+    s.style.left = (x - size / 2) + 'px';
+    s.style.top = (y - size / 2) + 'px';
+    el.appendChild(s);
+    setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 620);
+  }, { passive: true });
+})();
