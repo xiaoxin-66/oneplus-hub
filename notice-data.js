@@ -1,4 +1,9 @@
-window.NOTICE_LIST = [];
+window.NOTICE_LIST = [
+  { text: '【2027-01-01 更新】首页改版：资源 / 社区 / 密钥三块分区面板，透明液态玻璃材质，星空与黑洞背景保留。' },
+  { text: '屏幕自适应：手机单列，宽屏 2 列（≥840px），超宽 3 列（≥1200px）；字号、间距、玻璃效果各端统一。' },
+  { text: 'SukiSU Nova、BakaSU、FinaSU 的 123 云盘下载链接已全部换成新地址。' },
+  { text: '面板改为纯透明玻璃，去掉深色与白色填充；标题恢复为「满天星」。' }
+];
 window.NOTICE_TEXT = {
   badge: '✦ 满天星 · 公告',
   title: '站内公告',
