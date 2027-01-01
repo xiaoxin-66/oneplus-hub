@@ -764,3 +764,35 @@ html.fx-busy .view-container.entering .btns .btn { animation: none !important; }
   .wb-h b { font-size: 13px; }
   .wb-body { gap: 9px; }
 }
+
+/* ===== 2027-01-01 工作台 · 间距修正（面板占用了横向空间，收回内边距） ===== */
+.card-inner { padding: 17px 12px 15px; }
+.wb-panel { padding: 9px 5px 7px; }
+.wb-body .btn { padding: 10px 9px; gap: 8px; }
+.row-1 { gap: 5px; }
+@media (max-width: 520px) and (max-height: 700px) {
+  .card-inner { padding: 12px 10px 10px; }
+  .wb-panel { padding: 6px 5px 5px; }
+  .wb-body .btn { padding: 7px 8px; gap: 7px; }
+  .row-1 { gap: 4px; }
+}
+@media (min-width: 720px) and (min-height: 860px) {
+  .card-inner { padding: 20px 16px 18px; }
+  .wb-panel { padding: 12px 8px 10px; }
+  .wb-body .btn { padding: 12px 12px; gap: 10px; }
+}
+
+/* 2027-01-01 修正：按钮行横向余量 + 面板底色压一层淡暗，避免背景亮斑盖字 */
+.wb-panel {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.03) 48%, rgba(255,255,255,.015)),
+    linear-gradient(180deg, rgba(6,10,22,.30), rgba(6,10,22,.18));
+}
+.wb-body .row-1 { gap: 4px; }
+.wb-body .tag { padding: 2.5px 6px; }
+.wb-body .update-badge { padding: 0 4px; }
+.wb-body .label { text-shadow: 0 1px 3px rgba(0,0,0,.35); }
+@media (min-width: 720px) and (min-height: 860px) {
+  .wb-body .tag { padding: 3px 8px; }
+  .wb-body .update-badge { padding: 1px 5px; }
+}
