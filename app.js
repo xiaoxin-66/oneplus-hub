@@ -132,9 +132,9 @@ if (!applyData()) {
   }
 
   const LINK_PASS = 'XingKong-OnePlus-2026';
-  const LINK_SALT = 'NTD5fB9Gm7PqJgxIOAjNOQ==';
-  const LINK_IV = 'CPNw+pdacC/DTepk';
-  const LINK_CIPHER = 'iEeSMlhmdbVOI3VsiJh/3O/ORZeYDH0Dzgmxy4oVzSL3aSimRRIYrLA83osfHIgVf7t8qD4=';
+  const LINK_SALT = '5JHdY2WRpiAmspvX+ab4yw==';
+  const LINK_IV = '0lLXTlKIlHtCl3oq';
+  const LINK_CIPHER = 'gdSHCCprHWLlRFJR05DU6KpnFh7GjMnbebbfdeVlbj0O2vRic4zx9z4n2/pGGNnpGWZMXN6A1LnyVtcdW4SqBPy+LPYkSQ==';
   let linkCache = null;
 
   async function pageLink() {
