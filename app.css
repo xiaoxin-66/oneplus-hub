@@ -731,3 +731,20 @@ html.fx-busy .view-container.entering .btns .btn { animation: none !important; }
 @media (min-width: 1200px) {
   .stage { max-width: 1160px; }
 }
+
+/* ===== 2027-01-01 纯透明玻璃：面板/按钮去掉深色与白色填充，只留边框与模糊 ===== */
+.card {
+  background: transparent;
+  border-color: rgba(255,255,255,.20);
+  box-shadow:
+    0 30px 70px -28px rgba(0,0,0,.75),
+    inset 0 1px 0 rgba(255,255,255,.24),
+    inset 0 -1px 0 rgba(255,255,255,.06);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+}
+.card-inner { background: transparent; }
+.wb-panel { background: transparent; border-color: rgba(255,255,255,.18); }
+.wb-panel::after { opacity: .16; }
+.wb-body .btn { background: transparent; border-color: rgba(255,255,255,.12); }
+.wb-body .btn:hover { background: rgba(255,255,255,.06); }
