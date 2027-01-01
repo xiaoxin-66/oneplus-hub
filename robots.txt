@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://xiaoxin-66.github.io/oneplus-hub/sitemap.xml
