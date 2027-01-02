@@ -166,13 +166,13 @@ button.verify.ghost { background: rgba(255,255,255,.08); border: 1px solid rgba(
 .t-empty { position: absolute; left: 0; right: 0; top: 34%; text-align: center; font-size: 12.5px; line-height: 2; color: rgba(214,226,255,.62); }
 .t-empty span { font-size: 10.5px; color: rgba(214,226,255,.34); }
 
-.sheet-mask { position: fixed; inset: 0; z-index: 9000; background: rgba(2,3,10,.62); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); opacity: 0; pointer-events: none; transition: opacity .42s ease; }
-.sheet-mask.show { opacity: 1; pointer-events: auto; }
+.sheet-mask { position: fixed; inset: 0; z-index: 9000; background: rgba(2,3,10,.62); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .42s ease, visibility 0s linear .42s; }
+.sheet-mask.show { opacity: 1; pointer-events: auto; visibility: visible; transition: opacity .42s ease, visibility 0s; }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9001; height: 78vh; max-height: 680px; max-width: 560px; margin: 0 auto; border-radius: 26px 26px 0 0; overflow: hidden; display: flex; flex-direction: column; will-change: transform;
   background: linear-gradient(180deg, rgba(12,14,30,.97) 0%, rgba(5,6,14,.99) 58%, #04050c 100%);
   box-shadow: 0 -24px 70px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.1);
-  transform: translateY(103%); transition: transform .58s cubic-bezier(.32,.72,0,1); }
-.sheet.show { transform: translateY(0); }
+  transform: translateY(103%); visibility: hidden; transition: transform .58s cubic-bezier(.32,.72,0,1), visibility 0s linear .58s; }
+.sheet.show { transform: translateY(0); visibility: visible; transition: transform .58s cubic-bezier(.32,.72,0,1), visibility 0s; }
 .sheet::before { content: ''; position: absolute; inset: 0; pointer-events: none;
   background:
     radial-gradient(420px 260px at 18% 0%, rgba(104,66,255,.28), transparent 68%),

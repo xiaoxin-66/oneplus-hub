@@ -549,7 +549,7 @@ if (!applyData()) {
   const tMask = document.getElementById('sheetMask');
   const tField = document.getElementById('testerField');
   const tRnd = (a, b) => a + Math.random() * (b - a);
-  let tOpen = false, tTimer = null, tRT = null;
+  let tOpen = false, tOpenAt = 0, tTimer = null, tRT = null;
 
   const T_DEFAULT = ['@料理猫','@夜未央','@拾光','@小满','@孤鲸','@北辰','@萤火','@半糖','@南星','@长夜','@惊蛰','@流萤','@未眠'];
   function testerList() {
@@ -661,6 +661,7 @@ if (!applyData()) {
   function openTesters() {
     if (tOpen) return;
     tOpen = true;
+    tOpenAt = Date.now();
     clearTimeout(tTimer);
     tSheet.style.transition = '';
     tSheet.style.transform = '';
@@ -675,6 +676,7 @@ if (!applyData()) {
 
   function closeTesters() {
     if (!tOpen) return;
+    if (Date.now() - tOpenAt < 350) return; // 刚打开就点的幽灵点击忽略
     tOpen = false;
     tSheet.style.transition = '';
     tSheet.style.transform = '';

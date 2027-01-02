@@ -253,10 +253,12 @@
   }
 
   var opened = false;
+  var openedAt = 0;
 
   function open() {
     if (opened) return;
     opened = true;
+    openedAt = Date.now();
     renderSheet();
     listA.scrollTop = 0;
     listB.scrollTop = 0;
@@ -284,7 +286,8 @@
   }
 
   bar.addEventListener('click', open);
-  mask.addEventListener('click', close);
+  // 刚打开 350ms 内的遮罩点击当穿透/幽灵点击忽略，避免弹窗一闪就关
+  mask.addEventListener('click', function () { if (Date.now() - openedAt < 350) return; close(); });
   sheet.addEventListener('click', function (e) {
     if (e.target.closest('.sheet-close')) close();
   });
@@ -400,6 +403,8 @@
     var s = stamp(rows);
     if (!rows.length || s === lastStamp) return false;
     lastStamp = s;
+    // 弹窗开着的时候不重绘列表（重绘会闪），等下次打开再渲染最新内容
+    if (opened) { data = norm(rows); return true; }
     setData(rows);
     return true;
   }

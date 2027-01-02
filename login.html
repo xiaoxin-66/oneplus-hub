@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理员登录 - 满天星</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 20px;
+  background: radial-gradient(120% 80% at 50% 0%, #1a2350 0%, #0a0d1c 55%, #04060a 100%); color: #dfe7ff;
+  font-family: -apple-system, "Segoe UI", "PingFang SC", sans-serif; }
+.card { width: 100%; max-width: 340px; padding: 22px 18px 18px; border-radius: 22px;
+  background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
+  border: 1px solid rgba(255,255,255,.18); box-shadow: 0 30px 70px -30px #000, inset 0 1px 0 rgba(255,255,255,.22);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+h1 { margin: 0 0 4px; font-size: 18px; text-align: center; letter-spacing: 2px; }
+.sub { margin: 0 0 16px; text-align: center; font-size: 11px; color: #9fb0d4; }
+label { display: block; font-size: 11px; color: #9fb0d4; margin: 0 0 5px; }
+input { width: 100%; padding: 12px 13px; border-radius: 12px; background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.14); color: #fff; font-size: 14px; outline: none; margin-bottom: 12px; }
+input:focus { border-color: rgba(59,157,255,.6); box-shadow: 0 0 14px rgba(59,157,255,.25); }
+button { width: 100%; padding: 12px; border-radius: 12px; border: none; font-size: 14px; font-weight: 700;
+  cursor: pointer; color: #fff; background: linear-gradient(180deg, #4aa8ff, #2f6bff); }
+button:disabled { opacity: .5; cursor: default; }
+.err { min-height: 18px; margin-top: 10px; font-size: 12px; color: #ff8080; text-align: center; }
+.ok { color: #3ddc84; }
+.link { display: block; margin-top: 12px; text-align: center; font-size: 12px; color: #8fb0ff; text-decoration: none; }
+</style>
+</head>
+<body>
+<form class="card" id="form" autocomplete="off">
+  <h1>管理员登录</h1>
+  <p class="sub">满天星 · OnePlus</p>
+  <label>账号</label>
+  <input id="u" type="text" placeholder="管理员账号" autocomplete="username">
+  <label>密码</label>
+  <input id="p" type="password" placeholder="管理员密码" autocomplete="current-password">
+  <button id="btn" type="submit">登录</button>
+  <div class="err" id="err"></div>
+  <a class="link" href="index.html">← 回到满天星</a>
+</form>
+<script src="admin-auth.js"></script>
+<script>
+(function () {
+  var form = document.getElementById('form');
+  var err = document.getElementById('err');
+  var btn = document.getElementById('btn');
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (btn.disabled) return;
+    var u = document.getElementById('u').value.trim();
+    var p = document.getElementById('p').value;
+    if (!u || !p) { err.className = 'err'; err.textContent = '请填写账号和密码'; return; }
+    btn.disabled = true; err.className = 'err'; err.textContent = '校验中…';
+    var ok = false;
+    try { ok = await window.WB_ADMIN.verify(u, p); } catch (e) {}
+    btn.disabled = false;
+    if (ok) {
+      window.WB_ADMIN.login();
+      err.className = 'err ok'; err.textContent = '登录成功，正在进入…';
+      location.href = 'keygen.html';
+    } else {
+      err.className = 'err'; err.textContent = '账号或密码不对';
+      document.getElementById('p').value = '';
+    }
+  });
+})();
+</script>
+</body>
+</html>

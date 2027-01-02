@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>密钥生成</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; padding: 20px 16px 44px; background: #0b0d18; color: #d6e2ff; font-family: -apple-system, "Segoe UI", "PingFang SC", sans-serif; }
+.wrap { max-width: 620px; margin: 0 auto; }
+h1 { font-size: 17px; margin: 0 0 14px; color: #fff; }
+label { display: block; font-size: 12px; color: #9fb0d4; margin: 0 0 6px; }
+input, textarea { width: 100%; padding: 12px 13px; border-radius: 10px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: #fff; font-size: 14px; font-family: inherit; outline: none; }
+input:focus, textarea:focus { border-color: rgba(59,157,255,.6); box-shadow: 0 0 14px rgba(59,157,255,.25); }
+.inline { display: flex; gap: 8px; }
+.inline input { flex: 1; }
+.inline .btnr { flex: 0 0 88px; }
+.row { display: flex; gap: 9px; margin-top: 12px; }
+button { flex: 1; padding: 12px; border-radius: 11px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; color: #fff; background: linear-gradient(180deg, #3b9dff, #2f6bff); }
+button.ghost { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); color: #d6e2ff; font-size: 13px; font-weight: 600; }
+button:active { transform: scale(.97); }
+.st { margin-top: 10px; font-size: 12px; color: #3ddc84; min-height: 16px; }
+.box { margin-top: 18px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 14px; }
+h2 { font-size: 13px; margin: 0 0 8px; color: #fff; font-weight: 700; }
+h2 span { font-size: 10px; color: #7f8db0; font-weight: 400; margin-left: 6px; }
+.list { max-height: 188px; overflow-y: auto; border: 1px solid rgba(255,255,255,.1); border-radius: 10px; background: rgba(255,255,255,.03); }
+.item { display: flex; align-items: center; gap: 8px; padding: 8px 11px; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 12px; font-family: ui-monospace, Consolas, monospace; }
+.item:last-child { border-bottom: none; }
+.item .n { color: #6f7f9e; flex: 0 0 26px; }
+.item .k { flex: 1; color: #cfe0ff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item .del { flex: 0 0 24px; width: 24px; height: 24px; padding: 0; display: grid; place-items: center; border-radius: 7px; background: rgba(255,107,107,.12); border: 1px solid rgba(255,107,107,.3); color: #ff8080; font-size: 14px; font-weight: 700; line-height: 1; }
+.item .del:active { transform: scale(.9); background: rgba(255,107,107,.28); }
+.empty { padding: 14px; font-size: 12px; color: #5f6d8c; text-align: center; }
+textarea { min-height: 170px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; line-height: 1.6; resize: vertical; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>密钥生成 <span style="float:right;font-size:12px;font-weight:400"><a href="index.html" style="color:#8fb0ff;text-decoration:none">回到满天星</a> · <a href="#" id="logout" style="color:#8fb0ff;text-decoration:none">退出</a></span></h1>
+
+  <label>密钥（自己填，或点随机）</label>
+  <div class="inline">
+    <input id="fkey" placeholder="自定义密钥 / 点右侧随机生成" autocomplete="off">
+    <button class="ghost btnr" id="rnd">随机生成</button>
+  </div>
+
+  <div class="row">
+    <button id="gen">生成加密</button>
+    <button class="ghost" id="clear">清空</button>
+  </div>
+  <div class="st" id="sts"></div>
+
+  <div class="box">
+    <h2>已生成的密钥 <span id="cnt">0 条</span></h2>
+    <div class="list" id="list"><div class="empty">还没有生成</div></div>
+    <div class="row">
+      <button class="ghost" id="cplist">复制全部明文</button>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>给网页的 secret.js <span>整段替换，看不到明文密钥</span></h2>
+    <textarea id="out" spellcheck="false" placeholder="生成后显示，整段复制替换 secret.js"></textarea>
+    <div class="row">
+      <button class="ghost" id="cpout">复制 secret.js</button>
+      <button class="ghost" id="dl">下载 secret.js</button>
+    </div>
+  </div>
+</div>
+
+<script>
+document.getElementById('logout').addEventListener('click', function (e) {
+  e.preventDefault(); sessionStorage.removeItem('wb_admin'); location.href = 'login.html';
+});
+</script>
+<script>
+/* 管理员登录后才可使用本页（登录状态只在本次会话有效） */
+(function () {
+  if (sessionStorage.getItem('wb_admin') !== '1') {
+    location.replace('login.html');
+    throw new Error('redirect');
+  }
+})();
+</script>
+<script>
+const KEY_STORE = 'keygen_entries_v1';
+const CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const enc = new TextEncoder();
+const hex = u8 => [...u8].map(b => b.toString(16).padStart(2, '0')).join('');
+
+let items = [];
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY_STORE);
+    items = raw ? JSON.parse(raw) : [];
+  } catch (e) { items = []; }
+}
+function save() {
+  try { localStorage.setItem(KEY_STORE, JSON.stringify(items)); } catch (e) {}
+}
+function randKey() {
+  const seg = () => {
+    let s = '';
+    for (let i = 0; i < 4; i++) s += CH[Math.floor(Math.random() * CH.length)];
+    return s;
+  };
+  return 'SUKI-' + seg() + '-' + seg() + '-' + seg();
+}
+
+function render() {
+  const list = document.getElementById('list');
+  document.getElementById('cnt').textContent = items.length + ' 条';
+  if (!items.length) {
+    list.innerHTML = '<div class="empty">还没有生成</div>';
+  } else {
+    list.innerHTML = items.map((it, i) =>
+      '<div class="item"><span class="n">' + String(i + 1).padStart(2, '0') + '</span><span class="k">' + it.key + '</span><button class="del" data-i="' + i + '" title="删除">×</button></div>'
+    ).join('');
+  }
+  document.getElementById('out').value = items.length
+    ? 'window.KEY_VAULT = {\n  version: 1,\n  maxTries: 5,\n  lockMin: 10,\n  p: "' + packPayload(items.map(x => x.hash)) + '"\n};\n'
+    : '';
+}
+
+function packPayload(hashes) {
+  const bytes = new TextEncoder().encode(hashes.join('|'));
+  const kb = new TextEncoder().encode('XingKong-2026');
+  for (let i = 0; i < bytes.length; i++) bytes[i] ^= kb[i % kb.length];
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+async function hashKey(k) {
+  const d = await crypto.subtle.digest('SHA-256', enc.encode(k));
+  return hex(new Uint8Array(d));
+}
+
+document.getElementById('rnd').addEventListener('click', () => {
+  document.getElementById('fkey').value = randKey();
+  document.getElementById('sts').textContent = '';
+});
+
+document.getElementById('gen').addEventListener('click', async () => {
+  const sts = document.getElementById('sts');
+  const input = document.getElementById('fkey');
+  const key = input.value.trim();
+  if (!key) { sts.textContent = '先填密钥或点随机'; sts.style.color = '#ff6b6b'; return; }
+  if (items.some(x => x.key === key)) { sts.textContent = '这条密钥已经加过了'; sts.style.color = '#ff6b6b'; return; }
+  const hash = await hashKey(key);
+  if (items.some(x => x.hash === hash)) { sts.textContent = '这条密钥已经加过了'; sts.style.color = '#ff6b6b'; return; }
+  items.push({ key, hash });
+  save();
+  render();
+  input.value = '';
+  sts.textContent = '已加入，共 ' + items.length + ' 条';
+  sts.style.color = '#3ddc84';
+});
+
+document.getElementById('list').addEventListener('click', e => {
+  const btn = e.target.closest('.del');
+  if (!btn) return;
+  const i = parseInt(btn.getAttribute('data-i'), 10);
+  if (isNaN(i) || !items[i]) return;
+  const removed = items.splice(i, 1)[0];
+  save();
+  render();
+  const sts = document.getElementById('sts');
+  sts.textContent = '已删除 ' + removed.key + '，剩 ' + items.length + ' 条';
+  sts.style.color = '#7f8db0';
+});
+
+document.getElementById('clear').addEventListener('click', () => {
+  items = [];
+  save();
+  render();
+  document.getElementById('sts').textContent = '已清空';
+  document.getElementById('sts').style.color = '#7f8db0';
+});
+
+document.getElementById('dl').addEventListener('click', () => {
+  const out = document.getElementById('out').value;
+  if (!out) { document.getElementById('sts').textContent = '先生成密钥'; return; }
+  const blob = new Blob([out], { type: 'text/javascript;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'secret.js';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+
+async function copyText(text, label) {
+  if (!text) return;
+  const sts = document.getElementById('sts');
+  try {
+    await navigator.clipboard.writeText(text);
+    sts.textContent = label + '已复制';
+    sts.style.color = '#3ddc84';
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (err) {}
+    document.body.removeChild(ta);
+    sts.textContent = label + '已复制（兼容模式）';
+    sts.style.color = '#3ddc84';
+  }
+}
+
+document.getElementById('cpout').addEventListener('click', () => copyText(document.getElementById('out').value, 'secret.js'));
+document.getElementById('cplist').addEventListener('click', () => copyText(items.map(x => x.key).join('\n'), '明文列表'));
+
+load();
+render();
+</script>
+</body>
+</html>
