@@ -748,3 +748,36 @@ html.fx-busy .view-container.entering .btns .btn { animation: none !important; }
 .wb-panel::after { opacity: .16; }
 .wb-body .btn { background: transparent; border-color: rgba(255,255,255,.12); }
 .wb-body .btn:hover { background: rgba(255,255,255,.06); }
+
+/* ===== 2027-01-02 手机端整体缩小（更接近电脑端的紧凑排版） ===== */
+@media (max-width: 600px) {
+  body { padding: 8px 8px 12px; }
+  .stage { max-width: 350px; }
+  .card { border-radius: 22px; }
+  .card-inner { padding: 10px 9px 9px; }
+  .head { margin-bottom: 8px; }
+  .logo { width: 34px; height: 34px; font-size: 17px; border-radius: 10px; margin-bottom: 5px; }
+  .logo::before { inset: -3px; border-radius: 14px; }
+  .head h1 { font-size: 17px; letter-spacing: 1.5px; gap: 5px; }
+  .brand { font-size: 11px; }
+  .meta { font-size: 9.5px; padding: 3px 8px; }
+  .meta-group { gap: 3px; margin-bottom: 7px; }
+  .quote { font-size: 9.5px; }
+  .btns.wb { gap: 7px; }
+  .wb-panel { padding: 6px 5px 5px; border-radius: 15px; gap: 5px; }
+  .wb-h b { font-size: 10px; letter-spacing: 1px; }
+  .wb-h span { font-size: 7px; letter-spacing: 1.2px; }
+  .wb-body { gap: 5px; }
+  .wb-body .btn { padding: 7px 8px; gap: 7px; border-radius: 11px; }
+  .icon { flex-basis: 26px; width: 26px; height: 26px; border-radius: 8px; }
+  .icon svg { width: 14px; height: 14px; }
+  .label { font-size: 12px; }
+  .row-3 { font-size: 9px; }
+  .tag { font-size: 8.5px; padding: 2px 6px; }
+  .update-badge { font-size: 7.5px; padding: 0 3px; }
+  .row-1 { gap: 4px; }
+  .arrow { width: 12px; height: 12px; }
+  .foot { font-size: 9px; margin-top: 8px; padding-top: 6px; line-height: 1.5; }
+  .nb-bar { height: 26px !important; margin-bottom: 7px !important; }
+  .nb-label { font-size: 10.5px !important; }
+}
