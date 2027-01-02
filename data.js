@@ -11,8 +11,8 @@ window.SITE_DATA = {
   ],
   items: {
     suki: { ver: "版本 35207 · 购买后获取", badge: "有更新 · 12月31日", state: "new" },
-    baka: { ver: "版本 35253 · 前往获取", badge: "上次更新 · 10月31日", state: "new" },
-    fina: { ver: "版本 33212 · 前往获取", badge: "上次更新 · 11月22日", state: "new" },
+    baka: { ver: "版本 35366 · 前往获取", badge: "上次更新 · 1月2日", state: "new" },
+    fina: { ver: "版本 33500 · 前往获取", badge: "上次更新 · 1月2日", state: "new" },
     env:  { ver: "前往获取" },
     qq:   { ver: "加入我们的交流频道" },
     tg:   { ver: "Telegram 频道 · 需网络代理" }

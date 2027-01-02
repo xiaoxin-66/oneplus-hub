@@ -1,5 +1,5 @@
 window.NOTICE_LIST = [
-  { text: '【管理器构建更新】BakaSU 与 FinaSU 的 33 机型构建已更新。' }
+  { text: 'Ace 5 官方风驰恢复，6.12 系列恢复更新，添加 6.18 系列，一加 16 机型更新，适配 C17。' }
 ];
 window.NOTICE_TEXT = {
   badge: '✦ 满天星 · 公告',
