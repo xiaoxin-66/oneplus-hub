@@ -39,7 +39,7 @@ button:disabled { opacity: .5; cursor: default; }
   <div class="err" id="err"></div>
   <a class="link" href="index.html">← 回到满天星</a>
 </form>
-<script src="admin-auth.js"></script>
+<script src="admin-auth.js?v=20270102b"></script>
 <script>
 (function () {
   var form = document.getElementById('form');
@@ -56,7 +56,7 @@ button:disabled { opacity: .5; cursor: default; }
     try { ok = await window.WB_ADMIN.verify(u, p); } catch (e) {}
     btn.disabled = false;
     if (ok) {
-      window.WB_ADMIN.login();
+      await window.WB_ADMIN.login(p);
       err.className = 'err ok'; err.textContent = '登录成功，正在进入…';
       location.href = 'keygen.html';
     } else {
