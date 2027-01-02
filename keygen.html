@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex,nofollow">
+<meta name="robots" content="noindex,nofollow,noai,noimageai">
 <title>密钥生成</title>
 <style>
 * { box-sizing: border-box; }
@@ -38,8 +38,8 @@ a { color: #8fb0ff; }
   var b64ToU8 = function (s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); };
   (async function () {
     try {
-      var raw = b64ToU8(sessionStorage.getItem('wb_admin_key'));
-      var key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+      var key = await window.WB_ADMIN.getPageKey();
+      if (!key) { location.replace('login.html'); return; }
       var pt = await crypto.subtle.decrypt(
         { name: 'AES-GCM', iv: b64ToU8(window.KEYGEN_DATA.iv) },
         key, b64ToU8(window.KEYGEN_DATA.data)

@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow,noai,noimageai">
 <title>管理员登录 - 满天星</title>
 <style>
 * { box-sizing: border-box; }
@@ -51,16 +52,32 @@ button:disabled { opacity: .5; cursor: default; }
     var u = document.getElementById('u').value.trim();
     var p = document.getElementById('p').value;
     if (!u || !p) { err.className = 'err'; err.textContent = '请填写账号和密码'; return; }
+    // 防暴力尝试：5 次失败后锁 10 分钟（localStorage）
+    var LOCK = 'wb_admin_lock';
+    var now = Date.now();
+    var lk = {};
+    try { lk = JSON.parse(localStorage.getItem(LOCK) || '{}'); } catch (e) {}
+    if (lk.until && lk.until > now) {
+      var left = Math.ceil((lk.until - now) / 60000);
+      err.className = 'err'; err.textContent = '尝试次数过多，请 ' + left + ' 分钟后再试';
+      return;
+    }
     btn.disabled = true; err.className = 'err'; err.textContent = '校验中…';
+    await new Promise(function (r) { setTimeout(r, 500); });
     var ok = false;
     try { ok = await window.WB_ADMIN.verify(u, p); } catch (e) {}
     btn.disabled = false;
     if (ok) {
+      try { localStorage.removeItem(LOCK); } catch (e) {}
       await window.WB_ADMIN.login(p);
       err.className = 'err ok'; err.textContent = '登录成功，正在进入…';
       location.href = 'keygen.html';
     } else {
-      err.className = 'err'; err.textContent = '账号或密码不对';
+      lk.fails = (lk.fails || 0) + 1;
+      if (lk.fails >= 5) { lk.fails = 0; lk.until = Date.now() + 10 * 60 * 1000; }
+      try { localStorage.setItem(LOCK, JSON.stringify(lk)); } catch (e) {}
+      err.className = 'err';
+      err.textContent = lk.until ? '账号或密码不对，失败次数过多，已锁定 10 分钟' : '账号或密码不对（还可试 ' + (5 - lk.fails) + ' 次）';
       document.getElementById('p').value = '';
     }
   });
